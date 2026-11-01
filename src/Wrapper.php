@@ -100,6 +100,7 @@ final class Wrapper
      * @param array<string,OAuth2Service> $oauth2Drivers Provider services keyed by configured provider name
      * @param OAuth2State|null $oauth2State One-time state store required by OAuth2 authentication
      * @param RolesDetector|null $rolesDetector Indexed route-role policy required by XML authorization
+     * @param Session|null $session Active consumer-owned session, required for session persistence
      * @throws \Throwable If configuration, persistence restoration, authentication, MFA, or authorization fails
      */
     public function __construct(
@@ -107,7 +108,8 @@ final class Wrapper
         Request $request,
         array $oauth2Drivers = [],
         ?OAuth2State $oauth2State = null,
-        ?RolesDetector $rolesDetector = null
+        ?RolesDetector $rolesDetector = null,
+        ?Session $session = null
         )
     {
         $this->request = $request;
@@ -116,7 +118,7 @@ final class Wrapper
         $this->oauth2State = $oauth2State;
         $this->rolesDetector = $rolesDetector;
 
-        $pdd = new PersistenceDriversDetector($this->configuration->getPersistence(), $request->getIpAddress());
+        $pdd = new PersistenceDriversDetector($this->configuration->getPersistence(), $request->getIpAddress(), $session);
         $this->persistenceDrivers = $pdd->getPersistenceDrivers();
 
         $udd = new UserInfoDetector($this->persistenceDrivers, $request->getAccessToken());

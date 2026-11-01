@@ -2,14 +2,14 @@
 
 namespace Lucinda\WebSecurity\PersistenceDrivers\Session;
 
-use Lucinda\WebSecurity\PersistenceDrivers\CookieSecurityOptions;
+use Lucinda\WebSecurity\Session;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
 use Lucinda\WebSecurity\PersistenceDrivers\Exception as PersistenceException;
 
 /**
- * Persists authentication state in a PHP session with IP and expiration checks
+ * Persists authentication state through a session contract with IP and expiration checks
  *
- * Loading starts a session when necessary and refreshes its idle deadline.
+ * Loading requires an active consumer-owned session and refreshes its idle deadline.
  * Saving requires an active session and regenerates its ID. Clearing empties
  * the entire session, not only the authentication entry.
  *
@@ -18,25 +18,41 @@ use Lucinda\WebSecurity\PersistenceDrivers\Exception as PersistenceException;
  */
 final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers\PersistenceDriver
 {
+    /**
+     * Client IP used to validate stored authentication metadata
+     */
     private string $current_ip;
+    /**
+     * Session entry containing the serialized authentication payload
+     */
     private string $parameterName;
-    private CookieSecurityOptions $securityOptions;
+    /**
+     * Consumer-owned session used for all reads, writes and lifecycle requests
+     */
+    private Session $session;
+    /**
+     * Authentication idle timeout in seconds; zero disables expiry checking
+     */
+    private int $expirationTime;
 
     /**
      * Creates a session persistence driver without starting a session
      *
      * @param string $parameterName Session entry containing serialized authentication state
-     * @param CookieSecurityOptions $securityOptions Cookie attributes and session lifetime settings
+     * @param Session $session Consumer-owned session implementation
+     * @param int $expirationTime Authentication idle timeout in seconds; zero disables expiry
      * @param string $ip Client IP for binding, or an empty string when IP binding is disabled
      */
     public function __construct(
         string $parameterName,
-        CookieSecurityOptions $securityOptions,
+        Session $session,
+        int $expirationTime = 0,
         string $ip=""
     ) {
         $this->current_ip = $ip;
         $this->parameterName = $parameterName;
-        $this->securityOptions = $securityOptions;
+        $this->session = $session;
+        $this->expirationTime = $expirationTime;
     }
 
     /**
@@ -50,72 +66,75 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
      */
     public function save(LoggedInUserInfo $authentication): void
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        if (!$this->session->isStarted()) {
             throw new PersistenceException("Cannot save authentication into an inactive session!");
         }
 
-        if (!session_regenerate_id(true)) {
+        if (!$this->session->regenerateID()) {
             throw new PersistenceException("Unable to regenerate session ID!");
         }
         
-        $_SESSION[$this->parameterName] = serialize($authentication);
-        $_SESSION["ip"] = $this->current_ip;
-        $_SESSION["time"] = time()+$this->securityOptions->getExpirationTime();
+        $this->session->set($this->parameterName, serialize($authentication));
+        $this->session->set("ip", $this->current_ip);
+        $this->session->set("time", time()+$this->expirationTime);
     }
 
     /**
      * Restores authentication state from the session
      *
-     * Starts the session if necessary. Validates stored metadata, checks the
+     * Requires an active session. Validates stored metadata, checks the
      * client IP and idle deadline, and refreshes the deadline before restoring
      * the payload. Attempts to clear the entire session for invalid or expired
      * state. A zero configured duration disables the driver's idle expiry check.
      *
      * @return LoggedInUserInfo|null Stored authentication state, or null when absent or expired
      * @throws HijackException If the recorded IP differs from the current IP and cleanup succeeds
-     * @throws PersistenceException If session startup, payload validation, or cleanup fails
+     * @throws PersistenceException If the session is inactive, payload validation fails, or ID rotation fails
+     * @throws \Throwable If the consumer session implementation fails
      */
     public function load(): ?LoggedInUserInfo
     {
-        // start session, using security options if requested
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            $this->start();
+        // Session lifecycle belongs to the consumer.
+        if (!$this->session->isStarted()) {
+            throw new PersistenceException("Session persistence requires an active session; configure and start it before invoking security");
         }
 
+        $payload = $this->session->get($this->parameterName);
+        $ip = $this->session->get("ip");
+        $deadline = $this->session->get("time");
+
         // do nothing if session does not include uid
-        if (empty($_SESSION[$this->parameterName])) {
+        if (empty($payload)) {
             return null;
         }
 
         if (
-            !is_string($_SESSION[$this->parameterName])
-            || !array_key_exists("ip", $_SESSION)
-            || !is_string($_SESSION["ip"])
-            || !array_key_exists("time", $_SESSION)
-            || !is_int($_SESSION["time"])
+            !is_string($payload)
+            || !is_string($ip)
+            || !is_int($deadline)
         ) {
             $this->clear();
             throw new PersistenceException("Session metadata is invalid");
         }
 
         // session hijacking prevention: session id is tied to a single ip
-        if ($this->current_ip!=$_SESSION["ip"]) {
+        if ($this->current_ip!=$ip) {
             $this->clear();
             throw new HijackException("Session hijacking attempt!");
         }
 
-        // session fixation prevention: if session is accessed after expiration time, it is invalidated
-        if ($this->securityOptions->getExpirationTime() && time()>$_SESSION["time"]) {
+        // Invalidate authentication after its independent idle deadline.
+        if ($this->expirationTime && time()>$deadline) {
             $this->clear();
             return null;
         }
 
         // update last time
-        $_SESSION["time"] = time()+$this->securityOptions->getExpirationTime();
+        $this->session->set("time", time()+$this->expirationTime);
 
         try {
             $result = @unserialize(
-                $_SESSION[$this->parameterName],
+                $payload,
                 ["allowed_classes" => [LoggedInUserInfo::class]]
                 );
         } catch (\Throwable $exception) {
@@ -145,47 +164,19 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
      */
     public function clear(): void
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        if (!$this->session->isStarted()) {
             throw new PersistenceException(
                 "Cannot clear an inactive session!"
             );
         }
 
-        $_SESSION = [];
+        $this->session->clear();
 
-        if (!session_regenerate_id(true)) {
+        if (!$this->session->regenerateID()) {
             throw new PersistenceException(
                 "Unable to regenerate session ID!"
             );
         }
     }
 
-    /**
-     * Starts a session using the configured cookie security and lifetime settings
-     *
-     * A non-zero duration also sets the PHP session garbage-collection lifetime.
-     *
-     * @throws PersistenceException If PHP cannot start the session
-     */
-    private function start(): void
-    {
-        $cookieParameters = [];
-        $cookieParameters["samesite"] = $this->securityOptions->getSameSite()->value;
-        if ($this->securityOptions->isHttpOnly()) {
-            $cookieParameters["httponly"] = true;
-        }
-        if ($this->securityOptions->isSecure()) {
-            $cookieParameters["secure"] = true;
-        }
-        if ($expirationTime = $this->securityOptions->getExpirationTime()) {
-            $cookieParameters["lifetime"] = $expirationTime;
-            ini_set("session.gc_maxlifetime", (string) $expirationTime);
-        }
-        session_set_cookie_params($cookieParameters);
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            if (!session_start()) {
-                throw new PersistenceException("Unable to start session!");
-            }
-        }
-    }
 }

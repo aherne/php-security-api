@@ -27,7 +27,8 @@ The application supplies:
 - a complete XML document containing a `<security>` element;
 - a normalized `Request`;
 - OAuth2 services and an OAuth2 state store when OAuth2 is configured;
-- a `RolesDetector` when XML route authorization is configured.
+- a `RolesDetector` when XML route authorization is configured;
+- a consumer implementation of `Lucinda\WebSecurity\Session` when session persistence is configured.
 
 `Wrapper` runs the state machine during construction. Call `getOutcome()` once to obtain `Packets\Packet|null`:
 
@@ -52,7 +53,8 @@ $request->setMethod($_SERVER["REQUEST_METHOD"] ?? "GET");
 $request->setParameters($requestParameters);
 $request->setAccessToken($bearerToken ?? "");
 
-$wrapper = new Wrapper($xml, $request);
+// $session is your configured, active implementation of Lucinda\WebSecurity\Session.
+$wrapper = new Wrapper($xml, $request, session: $session);
 $outcome = $wrapper->getOutcome();
 ```
 
@@ -68,7 +70,8 @@ $wrapper = new Wrapper(
         "github" => $githubOAuth2Service,
     ],
     oauth2State: $oauth2State,
-    rolesDetector: $rolesDetector
+    rolesDetector: $rolesDetector,
+    session: $session
 );
 ```
 
@@ -90,9 +93,6 @@ Pass the complete application document to `Wrapper`; it locates the required `<s
             <session
                 parameter_name="lucinda_session"
                 expiration="1800"
-                is_http_only="1"
-                is_https_only="1"
-                same_site="Lax"
             />
         </persistence>
 
@@ -205,3 +205,29 @@ wsl -d Ubuntu --cd /home/aherne/framework/security php test.php
 ## License
 
 MIT.
+
+## Consumer-owned sessions
+
+Session persistence requires an explicit `Lucinda\WebSecurity\Session` implementation:
+
+```php
+$wrapper = new Wrapper($xml, $request, session: $session);
+```
+
+The consumer configures and starts the session before constructing the wrapper.
+Security never configures or starts sessions, accesses PHP session globals, or
+registers save handlers. The interface exposes active-state checks, reads, writes,
+clearing, and ID rotation. ID rotation must invalidate the old ID and preserve data;
+clearing must empty the entire session without closing it. Implementations must
+propagate storage failures. Any PHP framework or standalone application can supply
+its own adapter; there is no dependency on Lucinda MVC.
+
+Migration: `<security><persistence><session>` now accepts authentication settings
+`parameter_name` (the session entry key) and `expiration` (the authentication idle
+timeout). Move `is_http_only`, `is_https_only`, `same_site`, and `handler` to the
+session owner; their presence in security session XML raises a configuration error.
+Cookie lifetime and storage lifetime are independent from authentication expiry.
+Remember-me cookies retain their own security configuration.
+
+With Lucinda Framework, pass `new Lucinda\Framework\Session($mvcSession)` and run
+the MVC session listener before security. Token-only consumers need no session.

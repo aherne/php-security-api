@@ -2,12 +2,10 @@
 
 namespace Test\Lucinda\WebSecurity\Configuration\Persistence;
 
-use Lucinda\UnitTest\Validator\Arrays;
 use Lucinda\UnitTest\Validator\Booleans;
 use Lucinda\UnitTest\Validator\Integers;
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Persistence\Session;
-use Lucinda\WebSecurity\PersistenceDrivers\CookieSameSiteOptions;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class SessionTest
@@ -22,26 +20,17 @@ final class SessionTest
         return (new Strings($this->configuration()->getParameterName()))->assertEquals("authentication");
     }
 
-    public function getIsHttpOnly()
+    public function rejectsSessionManagementOptions()
     {
-        return (new Booleans($this->configuration()->getIsHttpOnly()))->assertTrue();
-    }
-
-    public function getIsHttpsOnly()
-    {
-        return (new Booleans($this->configuration()->getIsHttpsOnly()))->assertTrue();
-    }
-
-    public function getSameSite()
-    {
-        $actual = $this->configuration()->getSameSite();
-
-        return (new Arrays([$actual]))->assertIdentical([CookieSameSiteOptions::STRICT]);
-    }
-
-    public function getHandler()
-    {
-        return (new Strings($this->configuration()->getHandler()))->assertEquals("ExampleHandler");
+        $caught = 0;
+        foreach (["is_http_only", "is_https_only", "same_site", "handler"] as $attribute) {
+            try {
+                new Session(new \SimpleXMLElement('<session '.$attribute.'="1"/>'));
+            } catch (\Lucinda\WebSecurity\Configuration\Exception $e) {
+                $caught++;
+            }
+        }
+        return (new Booleans($caught === 4))->assertTrue();
     }
 
     public function getExpirationTime()

@@ -22,27 +22,31 @@ final class PersistenceDrivers
     private array $persistenceDrivers = [];
 
     /**
-     * Performs detection process
+     * Builds persistence drivers and forwards the consumer session when needed
      *
-     * @param  Persistence $configuration
-     * @param  string            $ipAddress
+     * @param Persistence $configuration Parsed persistence driver configuration
+     * @param string $ipAddress Client IP for authentication binding
+     * @param \Lucinda\WebSecurity\Session|null $session Consumer session required only for session persistence
+     * @throws \Throwable If a driver configuration or required integration is invalid
      */
-    public function __construct(Persistence $configuration, string $ipAddress)
+    public function __construct(Persistence $configuration, string $ipAddress, ?\Lucinda\WebSecurity\Session $session = null)
     {
-        $this->setPersistenceDrivers($configuration, $ipAddress);
+        $this->setPersistenceDrivers($configuration, $ipAddress, $session);
     }
 
     /**
      * Reads persistence configuration and collects matching persistence drivers.
      *
-     * @param  Persistence $configuration
-     * @param  string            $ipAddress
+     * @param Persistence $configuration Parsed persistence driver configuration
+     * @param string $ipAddress Client IP for authentication binding
+     * @param \Lucinda\WebSecurity\Session|null $session Consumer session required only for session persistence
+     * @throws \Throwable If a driver configuration or required integration is invalid
      */
-    private function setPersistenceDrivers(Persistence $configuration, string $ipAddress): void
+    private function setPersistenceDrivers(Persistence $configuration, string $ipAddress, ?\Lucinda\WebSecurity\Session $session): void
     {
         foreach ($configuration->getDrivers() as $driverConfiguration) {
             $wrapper = match (true) {
-                $driverConfiguration instanceof Session => new SessionWrapper($driverConfiguration, $ipAddress),
+                $driverConfiguration instanceof Session => new SessionWrapper($driverConfiguration, $ipAddress, $session),
                 $driverConfiguration instanceof RememberMe => new RememberMeWrapper($driverConfiguration, $ipAddress),
                 $driverConfiguration instanceof SynchronizerToken => new SynchronizerTokenWrapper($driverConfiguration, $ipAddress)
             };

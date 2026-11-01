@@ -140,15 +140,7 @@
     <security fixture="csrf">
       <csrf secret="secret" expiration="720" />
     </security>
-    <session
-      fixture="session"
-      parameter_name="authentication"
-      expiration="1800"
-      is_http_only="1"
-      is_https_only="1"
-      same_site="Strict"
-      handler="ExampleHandler"
-    />
+    <session fixture="session" parameter_name="authentication" expiration="1800" />
     <session fixture="session-wrapper" expiration="3600" />
     <remember_me
       fixture="remember-me"

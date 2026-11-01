@@ -13,7 +13,7 @@ final class WrapperTest
     public function getDriver()
     {
         $configuration = new Session(Fixture::node("session-wrapper"));
-        $driver = (new Wrapper($configuration, "127.0.0.1"))->getDriver();
+        $driver = (new Wrapper($configuration, "127.0.0.1", new \Test\Lucinda\WebSecurity\mocks\Session()))->getDriver();
 
         return (new Objects($driver))->assertInstanceOf(PersistenceDriver::class);
     }

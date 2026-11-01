@@ -27,25 +27,26 @@ Remember-me requires session persistence. Bearer persistence is mutually exclusi
 
 ```xml
 <persistence>
-    <session
-        parameter_name="lucinda_session"
-        is_http_only="1"
-        is_https_only="1"
-        same_site="Lax"
-    />
+    <session parameter_name="lucinda_session" expiration="1800" />
 </persistence>
 ```
 
 | Attribute | Behavior |
 | --- | --- |
-| `parameter_name` | Optional session entry name for stored identity; `uid`. It does not rename PHP's session cookie. |
-| `expiration` | Optional positive lifetime in seconds; absent configuration passes a zero cookie lifetime to the driver. |
-| `is_http_only` | Optional `0`/`1`. |
-| `is_https_only` | Optional cookie Secure flag, `0`/`1`. |
-| `same_site` | Optional `Lax`, `Strict`, or `None`. |
-| `handler` | Optional application session-handler class, constructed without arguments. |
+| `parameter_name` | Optional authentication entry key; defaults to `uid`. Does not name the session cookie. |
+| `expiration` | Optional positive authentication idle timeout in seconds. Omission disables this check. |
 
-Cookie flags should be explicit. Unspecified HttpOnly/Secure flags map to false in the current wrappers. PHP session storage and server-side session lifetime also depend on your environment. Session loading refreshes the driver's idle deadline; a zero configured duration disables that idle-expiry check.
+Inject a `Lucinda\WebSecurity\Session` implementation into the public wrapper
+using its `session` argument. Configure and start the session before invoking
+security. Missing implementations and inactive sessions fail explicitly. Reads,
+writes, clearing and ID rotation are delegated; security uses no native session
+operations. Rotation must invalidate the old ID while retaining data, and clearing
+must empty the entire session without closing it.
+
+Cookie attributes, cookie and storage lifetime, and save-handler registration
+belong to the consumer. Legacy session attributes `is_http_only`, `is_https_only`,
+`same_site` and `handler` raise configuration errors instead of being ignored.
+Session loading refreshes the independent authentication idle deadline.
 
 ### Remember-me
 

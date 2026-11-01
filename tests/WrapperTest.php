@@ -39,4 +39,30 @@ final class WrapperTest
             (new Strings($loginOutcome->getAccessToken()))->assertNotEmpty()
         ];
     }
+    public function sessionContract()
+    {
+        $xml = Fixture::xml();
+        unset($xml->security->persistence->synchronizer_token);
+        $xml->security->persistence->addChild("session")->addAttribute("expiration", "1800");
+        $session = new \Test\Lucinda\WebSecurity\mocks\Session();
+        $request = Fixture::request("login", "POST");
+        $csrf = new CsrfToken(Fixture::configuration()->getCsrf(), $request->getIpAddress());
+        $request->setParameters([
+            "username" => "person@example.com",
+            "password" => "correct-password",
+            "csrf" => $csrf->generate("guest")
+        ]);
+        $outcome = (new Wrapper($xml, $request, session: $session))->getOutcome();
+        $caught = 0;
+        try { new Wrapper($xml, Fixture::request()); }
+        catch (\Lucinda\WebSecurity\Configuration\Exception $e) { $caught++; }
+        $session->active = false;
+        try { new Wrapper($xml, Fixture::request(), session: $session); }
+        catch (\Lucinda\WebSecurity\PersistenceDrivers\Exception $e) { $caught++; }
+        return [
+            (new Objects($outcome))->assertInstanceOf(LoggedInUser::class),
+            (new Arrays([$outcome->getUserID(), $session->rotations, $caught]))->assertIdentical([7, 1, 2])
+        ];
+    }
+
 }
