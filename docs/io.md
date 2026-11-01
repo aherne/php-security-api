@@ -15,6 +15,7 @@
 | `array<string,OAuth2Service>` | With OAuth2 | Maps every configured `<driver name="...">` to its provider adapter. |
 | `OAuth2State` | With OAuth2 | Saves and atomically consumes provider-bound, expiring OAuth2 state. |
 | `Configuration\RolesDetector` | With `authorization/by_route` | Supplies the route-to-role index parsed from application route XML. |
+| `Session` | With `persistence/session`, including `session` plus `remember_me` | Supplies a consumer-owned, active session implementing `Lucinda\WebSecurity\Session`. |
 
 Classes selected through XML—credential DAOs, logout DAOs, authorization DAOs, MFA storage, and throttlers—are not constructor arguments. The configuration layer validates their class names, and deeper code constructs them without arguments.
 
@@ -47,7 +48,7 @@ The values have precise meanings:
 
 ## Construct Wrapper
 
-The smallest integration needs only XML and the request:
+With `synchronizer_token` persistence and no OAuth2 or route-role integrations, construction needs only XML and the request:
 
 ```php
 <?php
@@ -65,7 +66,30 @@ $outcome = $wrapper->getOutcome();
 
 Call `getOutcome()` once and retain the result. It does not rerun the state machine, but it rebuilds the public representation and may generate a CSRF token.
 
+## Supply a consumer-owned session
+
+The sixth constructor argument, `?Session $session = null`, is optional in the signature but required whenever XML configures `<persistence><session>`, including session persistence combined with remember-me cookies. Supply an implementation of `Lucinda\WebSecurity\Session` using the named argument to skip unrelated optional integrations:
+
+```php
+<?php
+
+use Lucinda\WebSecurity\Wrapper;
+
+// Configure and start your session before constructing Wrapper.
+// $session implements Lucinda\WebSecurity\Session.
+$wrapper = new Wrapper($xml, $request, session: $session);
+$outcome = $wrapper->getOutcome();
+```
+
+The consumer owns session configuration, startup, cookies, storage, and save-handler registration. Security does not start sessions or access PHP session globals. The adapter must expose `isStarted()`, `get()`, `set()`, `regenerateID()`, and `clear()`, and propagate storage failures. ID rotation must invalidate the old identifier while preserving data; clearing must empty the entire session, including unrelated application entries, while leaving it active.
+
+Omitting the adapter when session persistence is configured raises `Configuration\Exception`. The session must already be active when `Wrapper` restores authentication state. With `synchronizer_token` persistence, omit `session` or pass `null`.
+
+Security session XML configures only the authentication entry key (`parameter_name`) and idle timeout (`expiration`). Session cookie and storage settings belong to the consumer. See [consumer-owned sessions](../README.md#consumer-owned-sessions) for migration details.
+
 ## Supply OAuth2 integrations
+
+The following integration examples omit `session`; add `session: $session` whenever session persistence is configured.
 
 Each XML driver name must match an injected array key:
 

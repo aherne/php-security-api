@@ -54,9 +54,11 @@ $request->setParameters($requestParameters);
 $request->setAccessToken($bearerToken ?? "");
 
 // $session is your configured, active implementation of Lucinda\WebSecurity\Session.
-$wrapper = new Wrapper($xml, $request, session: $session);
+$wrapper = new Wrapper($xml, $request, [], null, null, $session);
 $outcome = $wrapper->getOutcome();
 ```
+
+The optional sixth constructor argument is `?Session $session = null`. It is required when XML configures `session` persistence, including `session` plus `remember_me`. Configure and start the session before constructing `Wrapper`; see [consumer-owned sessions](#consumer-owned-sessions) for the adapter contract. With `synchronizer_token` persistence, omit `session` or pass `null`.
 
 The library does not read routing information or credentials directly from application globals. The host application must normalize those values, resolve the client IP according to its trusted-proxy policy, and pass only the bearer-token value—not the `Bearer` scheme.
 
@@ -211,7 +213,7 @@ MIT.
 Session persistence requires an explicit `Lucinda\WebSecurity\Session` implementation:
 
 ```php
-$wrapper = new Wrapper($xml, $request, session: $session);
+$wrapper = new Wrapper($xml, $request, [], null, null, $session);
 ```
 
 The consumer configures and starts the session before constructing the wrapper.
