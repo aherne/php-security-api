@@ -2,6 +2,8 @@
 
 namespace Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp;
 
+use Lucinda\WebSecurity\RandomGenerationException;
+
 /**
  * Provides local TOTP secret generation, provisioning URIs, and code matching
  *
@@ -16,7 +18,8 @@ namespace Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp;
 final class GoogleAuthenticator
 {
     /**
-     * Alphabet used to encode random secret bytes and decode Base32 TOTP secrets
+     * Alphabet used to encode random secret bytes and decode Base32 TOTP
+     * secrets
      */
     private const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
@@ -28,12 +31,20 @@ final class GoogleAuthenticator
      *
      * @param int $length Number of random bytes to generate; must be positive
      * @return string Uppercase, unpadded Base32 secret
-     * @throws \ValueError If the requested byte length is less than one
-     * @throws \Exception If secure random bytes cannot be generated
+     * @throws RandomGenerationException If the requested byte length is less
+     * than one
+     * @throws RandomGenerationException If secure random bytes cannot be
+     * generated
      */
     public function generateSecret(int $length = 20): string
     {
-        $bytes = random_bytes($length);
+        try {
+            $bytes = random_bytes($length);
+        } catch (\Random\RandomException | \ValueError $error) {
+            throw new RandomGenerationException(
+                'Cannot generate security state', 0, $error
+            );
+        }
         $bits = "";
         foreach (str_split($bytes) as $byte) {
             $bits .= str_pad(decbin(ord($byte)), 8, "0", STR_PAD_LEFT);
@@ -55,12 +66,15 @@ final class GoogleAuthenticator
      * The URI includes the secret and must be treated as sensitive credential
      * material. Produces the URI only; it does not generate a QR-code image.
      *
-     * @param string $issuer Application or organization label shown by the authenticator
-     * @param string $accountName User-facing account label, such as a username or email address
+     * @param string $issuer Application or organization label shown by the
+     * authenticator
+     * @param string $accountName User-facing account label, such as a username
+     * or email address
      * @param string $secret Base32-encoded enrollment secret
      * @param int $period Duration of each TOTP time step in seconds
      * @param int $digits Number of decimal digits in generated codes
-     * @return string URL-encoded otpauth enrollment URI specifying the SHA1 algorithm
+     * @return string URL-encoded otpauth enrollment URI specifying the SHA1
+     * algorithm
      */
     public function getProvisioningURI(
         string $issuer,
@@ -87,7 +101,8 @@ final class GoogleAuthenticator
     /**
      * Finds the time-step counter matching the submitted TOTP code
      *
-     * Rejects incorrectly formatted codes, then checks the configured time window
+     * Rejects incorrectly formatted codes, then checks the configured time
+     * window
      * from earliest to latest. Does not check whether a matching counter was
      * previously used; the caller must perform atomic counter consumption.
      *
@@ -95,8 +110,10 @@ final class GoogleAuthenticator
      * @param string $code Submitted decimal code, including any leading zeroes
      * @param int $period Positive duration of a TOTP time step in seconds
      * @param int $digits Required number of decimal digits
-     * @param int $window Non-negative number of time steps to check on each side of the current step
-     * @return int|null First matched counter, or null when the code has invalid format or no match
+     * @param int $window Non-negative number of time steps to check on each
+     * side of the current step
+     * @return int|null First matched counter, or null when the code has invalid
+     * format or no match
      * @throws \DivisionByZeroError If the supplied period is zero
      */
     public function verify(string $secret, string $code, int $period, int $digits, int $window): ?int
@@ -121,7 +138,8 @@ final class GoogleAuthenticator
      * @param string $secret Base32-encoded setup or enrolled secret
      * @param int $counter Time-step counter used as the moving factor
      * @param int $digits Number of decimal digits in the generated code
-     * @return string Decimal verification code left-padded with zeroes to the requested width
+     * @return string Decimal verification code left-padded with zeroes to the
+     * requested width
      */
     private function generateCode(string $secret, int $counter, int $digits): string
     {
