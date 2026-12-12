@@ -21,17 +21,26 @@ use Lucinda\WebSecurity\Security\Authorization\ResultStatus;
  */
 final class Authorization
 {
+    /**
+     * Callback used when an authenticated account is not authorized
+     */
     private string $loggedInFailureCallback;
+    /**
+     * Callback used when a guest is not authorized
+     */
     private string $loggedOutFailureCallback;
 
     /**
      * Stores callbacks for denied access without evaluating a request
      *
-     * @param string $loggedInFailureCallback Failure route for authenticated users
+     * @param string $loggedInFailureCallback Failure route for authenticated
+     * users
      * @param string $loggedOutFailureCallback Failure route for guests
      */
-    public function __construct(string $loggedInFailureCallback, string $loggedOutFailureCallback)
-    {
+    public function __construct(
+        string $loggedInFailureCallback,
+        string $loggedOutFailureCallback
+    ) {
         $this->loggedInFailureCallback = $loggedInFailureCallback;
         $this->loggedOutFailureCallback = $loggedOutFailureCallback;
     }
@@ -39,16 +48,21 @@ final class Authorization
     /**
      * Evaluates whether the current user may access the requested resource
      *
-     * User-specific permission checks are skipped for public resources.
-     * Missing resources and denied access select a callback based on whether
-     * a non-empty user ID is available.
+     * User-specific permission checks are skipped for public resources. Missing
+     * resources and denied access select a callback based on whether a
+     * non-empty user ID is available.
      *
      * @param string $pageURL Requested route supplied by Request::getUri()
-     * @param int|string|null $userID Authenticated local user ID, or null for a guest
-     * @param PageAuthorization $pageDAO DAO representing the requested resource and its public-access policy
-     * @param UserAuthorization $userDAO DAO representing the current user or guest and their permissions
-     * @param string $httpRequestMethod HTTP method used for the user-specific permission check
-     * @return Result Access decision with a failure callback, or an empty callback when access is allowed
+     * @param int | string | null $userID Authenticated local user ID, or null
+     * for a guest
+     * @param PageAuthorization $pageDAO DAO representing the requested resource
+     * and its public-access policy
+     * @param UserAuthorization $userDAO DAO representing the current user or
+     * guest and their permissions
+     * @param string $httpRequestMethod HTTP method used for the user-specific
+     * permission check
+     * @return Result Access decision with a failure callback, or an empty
+     * callback when access is allowed
      * @throws \Throwable If an authorization DAO fails
      */
     public function authorize(
@@ -57,13 +71,18 @@ final class Authorization
         PageAuthorization $pageDAO,
         UserAuthorization $userDAO,
         string $httpRequestMethod
-        ): Result
-    {
+    ): Result {
         $callbackURI = "";
         if ($pageID = $pageDAO->getID($pageURL)) {
             if (!$pageDAO->isPublic($pageID)) {
                 if (!empty($userID)) {
-                    if (!$userDAO->isAllowed($userID, $pageID, $httpRequestMethod)) {
+                    if (
+                        !$userDAO->isAllowed(
+                            $userID,
+                            $pageID,
+                            $httpRequestMethod
+                        )
+                    ) {
                         $callbackURI = $this->loggedInFailureCallback;
                         $status = ResultStatus::FORBIDDEN;
                     } else {

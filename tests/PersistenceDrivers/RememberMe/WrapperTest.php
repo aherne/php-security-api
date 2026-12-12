@@ -15,6 +15,8 @@ final class WrapperTest
         $configuration = new RememberMe(Fixture::node("remember-me-wrapper"));
         $driver = (new Wrapper($configuration, "127.0.0.1"))->getDriver();
 
-        return (new Objects($driver))->assertInstanceOf(PersistenceDriver::class);
+        return (new Objects(
+            $driver
+        ))->assertInstanceOf(PersistenceDriver::class);
     }
 }

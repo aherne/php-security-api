@@ -2,7 +2,7 @@
 
 namespace Lucinda\WebSecurity\Token;
 
-use Lucinda\WebSecurity\RandomGenerationException;
+use Lucinda\WebSecurity\Exceptions\RandomGenerationException;
 
 /**
  * Generates a fixed-length shared secret for token encryption
@@ -17,6 +17,9 @@ use Lucinda\WebSecurity\RandomGenerationException;
  */
 final class SaltGenerator
 {
+    /**
+     * Random salt retained while encoding this token
+     */
     private string $salt;
 
     /**
@@ -47,10 +50,16 @@ final class SaltGenerator
     private function setSalt(int $length): void
     {
         try {
-            $this->salt = substr(strtr(base64_encode(random_bytes($length)), '+', '.'), 0, $length);
+            $this->salt = substr(
+                strtr(base64_encode(random_bytes($length)), '+', '.'),
+                0,
+                $length
+            );
         } catch (\Random\RandomException | \ValueError $error) {
             throw new RandomGenerationException(
-                'Cannot generate security state', 0, $error
+                'Cannot generate security state',
+                0,
+                $error
             );
         }
     }

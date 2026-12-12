@@ -2,7 +2,9 @@
 
 namespace Lucinda\WebSecurity\Packets;
 
-use Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as MultifactorResultStatus;
+use
+    Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as
+    MultifactorResultStatus;
 
 /**
  * Carries a multi-factor authentication result and any associated data
@@ -16,9 +18,21 @@ use Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as Multi
  */
 final class MultiFactor extends Packet
 {
+    /**
+     * Security outcome or authentication stage represented by this packet
+     */
     private MultifactorResultStatus|null $status = null;
+    /**
+     * Secret used to authenticate or encrypt the security token
+     */
     private ?string $secret = null;
+    /**
+     * otpauth URI used to enroll the account in an authenticator
+     */
     private ?string $provisioningURI = null;
+    /**
+     * Absolute Unix timestamp after which the state is no longer valid
+     */
     private ?int $validUntil = null;
 
     /**
@@ -34,7 +48,8 @@ final class MultiFactor extends Packet
     /**
      * Gets the multi-factor authentication result
      *
-     * @return MultifactorResultStatus|null MFA workflow result, or null when none was assigned
+     * @return MultifactorResultStatus | null MFA workflow result, or null when
+     * none was assigned
      */
     public function getStatus(): MultifactorResultStatus|null
     {
@@ -58,7 +73,8 @@ final class MultiFactor extends Packet
      *
      * The secret is sensitive credential material and must not be logged.
      *
-     * @return string|null Base32-encoded enrollment secret, or null when none is attached
+     * @return string | null Base32-encoded enrollment secret, or null when none
+     * is attached
      */
     public function getSecret(): ?string
     {
@@ -70,7 +86,8 @@ final class MultiFactor extends Packet
      *
      * The URI includes the enrollment secret and must not be logged.
      *
-     * @param string $provisioningURI otpauth URI suitable for encoding as an enrollment QR code
+     * @param string $provisioningURI otpauth URI suitable for encoding as an
+     * enrollment QR code
      */
     public function setProvisioningURI(string $provisioningURI): void
     {
@@ -94,7 +111,8 @@ final class MultiFactor extends Packet
      *
      * This is not the pending challenge deadline or the expiry of a TOTP code.
      *
-     * @param int $validUntil Unix timestamp in seconds at which the successful verification expires
+     * @param int $validUntil Unix timestamp in seconds at which the successful
+     * verification expires
      */
     public function setValidUntil(int $validUntil): void
     {
@@ -106,7 +124,8 @@ final class MultiFactor extends Packet
      *
      * This is not the pending challenge deadline or the expiry of a TOTP code.
      *
-     * @return int|null Unix timestamp in seconds, or null when no validity deadline is assigned
+     * @return int | null Unix timestamp in seconds, or null when no validity
+     * deadline is assigned
      */
     public function getValidUntil(): ?int
     {

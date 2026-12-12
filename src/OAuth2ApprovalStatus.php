@@ -3,7 +3,8 @@
 namespace Lucinda\WebSecurity;
 
 /**
- * Describes the non-authenticated outcomes of an OAuth2 account approval request
+ * Describes the non-authenticated outcomes of an OAuth2 account approval
+ * request
  *
  * Returned by an approval-provisioning DAO when an OAuth2 identity has no local
  * account yet. Approval itself is deliberately not represented here: once an

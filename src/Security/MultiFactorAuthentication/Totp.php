@@ -2,14 +2,23 @@
 
 namespace Lucinda\WebSecurity\Security\MultiFactorAuthentication;
 
-use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication as Configuration;
-use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication\Totp as TotpConfiguration;
-use Lucinda\WebSecurity\DAO\MultiFactorAuthentication as MultiFactorAuthenticationDAO;
-use Lucinda\WebSecurity\DAO\Throttler\MultiFactorAuthentication as MultiFactorAuthenticationThrottler;
+use
+    Lucinda\WebSecurity\Configuration\MultiFactorAuthentication as
+    Configuration;
+use
+    Lucinda\WebSecurity\Configuration\MultiFactorAuthentication\Totp as
+    TotpConfiguration;
+use
+    Lucinda\WebSecurity\DAO\MultiFactorAuthentication as
+    MultiFactorAuthenticationDAO;
+use
+    Lucinda\WebSecurity\DAO\Throttler\MultiFactorAuthentication as
+    MultiFactorAuthenticationThrottler;
 use Lucinda\WebSecurity\Packets\MultiFactor as MultiFactorPacket;
 use Lucinda\WebSecurity\Packets\Throttling;
 use Lucinda\WebSecurity\Request;
-use Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp\GoogleAuthenticator;
+use
+    Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp\GoogleAuthenticator;
 
 /**
  * Executes TOTP enrollment or verification and produces an MFA outcome
@@ -30,22 +39,44 @@ use Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp\GoogleAuthentica
  */
 final class Totp extends Generic
 {
+    /**
+     * Configuration governing this operation
+     */
     private Configuration $configuration;
+    /**
+     * Configured MFA method used by this challenge
+     */
     private TotpConfiguration $method;
+    /**
+     * Persistence contract used to read or update this security state
+     */
     private MultiFactorAuthenticationDAO $dao;
+    /**
+     * Failure-window policy rejecting repeated authentication attempts
+     */
     private MultiFactorAuthenticationThrottler $throttler;
+    /**
+     * TOTP generator used to verify codes in the configured time window
+     */
     private GoogleAuthenticator $googleAuthenticator;
 
     /**
      * Constructs the TOTP collaborators and executes enrollment or verification
      *
-     * @param Configuration $configuration Parsed MFA settings, TOTP options, and DAO classes
-     * @param Request $request Current request supplying the route, HTTP method, code, and client IP
-     * @param int|string $userID Non-empty local ID whose MFA requirements are evaluated
-     * @throws \Throwable If DAO initialization, throttling, randomness, or TOTP processing fails
+     * @param Configuration $configuration Parsed MFA settings, TOTP options,
+     * and DAO classes
+     * @param Request $request Current request supplying the route, HTTP method,
+     * code, and client IP
+     * @param int | string $userID Non-empty local ID whose MFA requirements are
+     * evaluated
+     * @throws \Throwable If DAO initialization, throttling, randomness, or TOTP
+     * processing fails
      */
-    public function __construct(Configuration $configuration, Request $request, int|string $userID)
-    {
+    public function __construct(
+        Configuration $configuration,
+        Request $request,
+        int|string $userID
+    ) {
         $this->configuration = $configuration;
         $this->method = $configuration->getMethod();
         $this->request = $this->normalizeRequest($request, $this->method);
@@ -64,15 +95,20 @@ final class Totp extends Generic
     /**
      * Maps the configured code parameter to the canonical TOTP parameter name
      *
-     * Clones the request only when a non-default submitted parameter is present.
-     * The original request is not modified, and the code value is not validated here.
+     * Clones the request only when a non-default submitted parameter is
+     * present. The original request is not modified, and the code value is not
+     * validated here.
      *
      * @param Request $request Original request carrying submitted parameters
-     * @param TotpConfiguration $configuration TOTP settings specifying the submitted code parameter
-     * @return Request Original request when no mapping is needed, otherwise a clone with the canonical parameter
+     * @param TotpConfiguration $configuration TOTP settings specifying the
+     * submitted code parameter
+     * @return Request Original request when no mapping is needed, otherwise a
+     * clone with the canonical parameter
      */
-    private function normalizeRequest(Request $request, TotpConfiguration $configuration): Request
-    {
+    private function normalizeRequest(
+        Request $request,
+        TotpConfiguration $configuration
+    ): Request {
         $codeParameter = $configuration->getCodeParameter();
         if ($codeParameter === TotpConfiguration::DEFAULT_CODE_PARAMETER) {
             return $request;
@@ -102,28 +138,45 @@ final class Totp extends Generic
     private function execute(): MultiFactorPacket|Throttling|null
     {
         if (!$this->dao->isRequired($this->userID)) {
-            return $this->compose(ResultStatus::NOT_REQUIRED, $this->configuration->getSuccessRoute());
+            return $this->compose(
+                ResultStatus::NOT_REQUIRED,
+                $this->configuration->getSuccessRoute()
+            );
         }
 
-        if ($this->throttler->isThrottled($this->userID, $this->request->getIpAddress())) {
-            return $this->composeThrottling($this->configuration->getThrottledRoute());
+        if (
+            $this->throttler->isThrottled(
+                $this->userID,
+                $this->request->getIpAddress()
+            )
+        ) {
+            return $this->composeThrottling(
+                $this->configuration->getThrottledRoute()
+            );
         }
 
         $enrolledSecret = $this->dao->getSecret($this->userID);
 
         if ($enrolledSecret === null) {
-            if ($this->request->getUri() === $this->configuration->getSetupRoute()) {
+            if (
+                $this->request->getUri() === $this->configuration->getSetupRoute()
+            ) {
                 return $this->setup();
             }
 
             return $this->setupRequired();
         }
 
-        if ($this->request->getUri() === $this->configuration->getChallengeRoute()) {
+        if (
+            $this->request->getUri() === $this->configuration->getChallengeRoute()
+        ) {
             return $this->challenge();
         }
 
-        return $this->compose(ResultStatus::REQUIRED, $this->configuration->getChallengeRoute());
+        return $this->compose(
+            ResultStatus::REQUIRED,
+            $this->configuration->getChallengeRoute()
+        );
     }
 
     /**
@@ -131,10 +184,13 @@ final class Totp extends Generic
      *
      * Called after the workflow found no enrolled secret. Reuses or creates a
      * temporary secret. A verified, successfully consumed code enables the
-     * factor and clears the temporary secret; a missing code returns setup data.
+     * factor and clears the temporary secret; a missing code returns setup
+     * data.
      *
-     * @return MultiFactorPacket|Throttling Setup data, successful enrollment, or a failed/throttled attempt
-     * @throws \Throwable If temporary-secret storage, verification, enrollment, or throttling fails
+     * @return MultiFactorPacket | Throttling Setup data, successful enrollment,
+     * or a failed/throttled attempt
+     * @throws \Throwable If temporary-secret storage, verification, enrollment,
+     * or throttling fails
      */
     private function setup(): MultiFactorPacket|Throttling
     {
@@ -152,9 +208,12 @@ final class Totp extends Generic
         if ($this->verifyAndConsume($secret, $code)) {
             $this->dao->enable($this->userID, $secret);
             $this->dao->clearSetupSecret($this->userID);
-            return $this->compose(ResultStatus::SUCCEEDED, $this->configuration->getSuccessRoute());
+            return $this->compose(
+                ResultStatus::SUCCEEDED,
+                $this->configuration->getSuccessRoute()
+            );
         }
-        
+
         return $this->fail();
     }
 
@@ -165,7 +224,8 @@ final class Totp extends Generic
      * is available, returns setup data instead. Failed verification or counter
      * consumption records a failed attempt.
      *
-     * @return MultiFactorPacket|Throttling Challenge requirement, setup data, success, or a failed/throttled attempt
+     * @return MultiFactorPacket | Throttling Challenge requirement, setup data,
+     * success, or a failed/throttled attempt
      * @throws \Throwable If a DAO, throttler, or TOTP operation fails
      */
     private function challenge(): MultiFactorPacket|Throttling
@@ -177,26 +237,36 @@ final class Totp extends Generic
 
         $code = $this->getCode();
         if ($code === null) {
-            return $this->compose(ResultStatus::REQUIRED, $this->configuration->getChallengeRoute());
+            return $this->compose(
+                ResultStatus::REQUIRED,
+                $this->configuration->getChallengeRoute()
+            );
         }
 
         if ($this->verifyAndConsume($secret, $code)) {
-            return $this->compose(ResultStatus::SUCCEEDED, $this->configuration->getSuccessRoute());
+            return $this->compose(
+                ResultStatus::SUCCEEDED,
+                $this->configuration->getSuccessRoute()
+            );
         }
 
         return $this->fail();
     }
 
     /**
-     * Builds the enrollment outcome with a temporary secret and provisioning URI
+     * Builds the enrollment outcome with a temporary secret and provisioning
+     * URI
      *
      * Reuses a supplied or stored setup secret, generating and storing one when
      * necessary. Does not enable the factor. The packet contains sensitive
      * enrollment material that must be excluded from logs.
      *
-     * @param string|null $secret Base32-encoded setup secret, or null to load or generate one
-     * @return MultiFactorPacket SETUP_REQUIRED packet carrying enrollment data and the setup callback
-     * @throws \Throwable If setup-secret storage, account lookup, or random generation fails
+     * @param string | null $secret Base32-encoded setup secret, or null to load
+     * or generate one
+     * @return MultiFactorPacket SETUP_REQUIRED packet carrying enrollment data
+     * and the setup callback
+     * @throws \Throwable If setup-secret storage, account lookup, or random
+     * generation fails
      */
     private function setupRequired(?string $secret = null): MultiFactorPacket
     {
@@ -208,7 +278,10 @@ final class Totp extends Generic
             }
         }
 
-        $packet = $this->compose(ResultStatus::SETUP_REQUIRED, $this->configuration->getSetupRoute());
+        $packet = $this->compose(
+            ResultStatus::SETUP_REQUIRED,
+            $this->configuration->getSetupRoute()
+        );
         $packet->setSecret($secret);
         $packet->setProvisioningURI(
             $this->googleAuthenticator->getProvisioningURI(
@@ -225,10 +298,12 @@ final class Totp extends Generic
     /**
      * Reads a submitted TOTP code from a POST request
      *
-     * Accepts string or integer parameter values and converts integers to strings.
-     * Code length and decimal format are checked later during verification.
+     * Accepts string or integer parameter values and converts integers to
+     * strings. Code length and decimal format are checked later during
+     * verification.
      *
-     * @return string|null Submitted non-empty code, or null for non-POST, missing, empty, or unsupported values
+     * @return string | null Submitted non-empty code, or null for non-POST,
+     * missing, empty, or unsupported values
      */
     private function getCode(): ?string
     {
@@ -249,14 +324,16 @@ final class Totp extends Generic
     }
 
     /**
-     * Verifies the submitted TOTP and consumes its matched counter through the DAO
+     * Verifies the submitted TOTP and consumes its matched counter through the
+     * DAO
      *
      * A matching code alone is insufficient: the DAO must atomically accept its
      * counter as unused. This also applies when confirming enrollment.
      *
      * @param string $secret Base32-encoded setup or enrolled secret
      * @param string $code Submitted decimal verification code
-     * @return bool True only when the code matches and its counter is successfully consumed
+     * @return bool True only when the code matches and its counter is
+     * successfully consumed
      * @throws \Throwable If TOTP processing or counter consumption fails
      */
     private function verifyAndConsume(string $secret, string $code): bool
@@ -269,7 +346,10 @@ final class Totp extends Generic
             $this->method->getWindow()
         );
 
-        return $counter !== null && $this->dao->consumeTotpCounter($this->userID, $counter);
+        return $counter !== null && $this->dao->consumeTotpCounter(
+            $this->userID,
+            $counter
+        );
     }
 
     /**
@@ -278,8 +358,10 @@ final class Totp extends Generic
      * Checks throttling again after recording the failure, so the same attempt
      * may produce a throttling outcome instead of an ordinary failure.
      *
-     * @return MultiFactorPacket|Throttling FAILED or THROTTLED packet with its configured callback
-     * @throws \Throwable If the throttler cannot record or evaluate the failed attempt
+     * @return MultiFactorPacket | Throttling FAILED or THROTTLED packet with
+     * its configured callback
+     * @throws \Throwable If the throttler cannot record or evaluate the failed
+     * attempt
      */
     private function fail(): MultiFactorPacket|Throttling
     {
@@ -290,6 +372,9 @@ final class Totp extends Generic
                 $this->configuration->getThrottledRoute()
             );
         }
-        return $this->compose(ResultStatus::FAILED, $this->configuration->getFailureRoute());
+        return $this->compose(
+            ResultStatus::FAILED,
+            $this->configuration->getFailureRoute()
+        );
     }
 }

@@ -26,7 +26,8 @@ enum ResultStatus: int
      */
     case REQUIRED = 3;
     /**
-     * A submitted code was verified and its counter consumed; setup also enabled the factor
+     * A submitted code was verified and its counter consumed; setup also
+     * enabled the factor
      */
     case SUCCEEDED = 4;
     /**
@@ -38,7 +39,8 @@ enum ResultStatus: int
      */
     case FAILED = 6;
     /**
-     * The pending-MFA deadline is missing or has been reached; authentication must restart
+     * The pending-MFA deadline is missing or has been reached; authentication
+     * must restart
      */
     case EXPIRED = 7;
 }

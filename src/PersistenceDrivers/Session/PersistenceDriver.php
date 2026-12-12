@@ -2,21 +2,27 @@
 
 namespace Lucinda\WebSecurity\PersistenceDrivers\Session;
 
+use
+    Lucinda\WebSecurity\Exceptions\PersistenceDrivers\Session\HijackException;
 use Lucinda\WebSecurity\Session;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
-use Lucinda\WebSecurity\PersistenceDrivers\Exception as PersistenceException;
+use
+    Lucinda\WebSecurity\Exceptions\PersistenceDrivers\Exception as
+    PersistenceException;
+use Lucinda\WebSecurity\PersistenceDrivers\PersistenceDriver as DriverContract;
 
 /**
- * Persists authentication state through a session contract with IP and expiration checks
+ * Persists authentication state through a session contract with IP and
+ * expiration checks
  *
- * Loading requires an active consumer-owned session and refreshes its idle deadline.
- * Saving requires an active session and regenerates its ID. Clearing empties
- * the entire session, not only the authentication entry.
+ * Loading requires an active consumer-owned session and refreshes its idle
+ * deadline. Saving requires an active session and regenerates its ID. Clearing
+ * empties the entire session, not only the authentication entry.
  *
  * @see Wrapper
  * @see \Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo
  */
-final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers\PersistenceDriver
+final class PersistenceDriver implements DriverContract
 {
     /**
      * Client IP used to validate stored authentication metadata
@@ -38,16 +44,19 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
     /**
      * Creates a session persistence driver without starting a session
      *
-     * @param string $parameterName Session entry containing serialized authentication state
+     * @param string $parameterName Session entry containing serialized
+     * authentication state
      * @param Session $session Consumer-owned session implementation
-     * @param int $expirationTime Authentication idle timeout in seconds; zero disables expiry
-     * @param string $ip Client IP for binding, or an empty string when IP binding is disabled
+     * @param int $expirationTime Authentication idle timeout in seconds; zero
+     * disables expiry
+     * @param string $ip Client IP for binding, or an empty string when IP
+     * binding is disabled
      */
     public function __construct(
         string $parameterName,
         Session $session,
         int $expirationTime = 0,
-        string $ip=""
+        string $ip = ""
     ) {
         $this->current_ip = $ip;
         $this->parameterName = $parameterName;
@@ -62,41 +71,51 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
      * duration. The old session ID is deleted during regeneration.
      *
      * @param LoggedInUserInfo $authentication Authentication state to persist
-     * @throws PersistenceException If the session is inactive or its ID cannot be regenerated
+     * @throws PersistenceException If the session is inactive or its ID cannot
+     * be regenerated
      */
     public function save(LoggedInUserInfo $authentication): void
     {
         if (!$this->session->isStarted()) {
-            throw new PersistenceException("Cannot save authentication into an inactive session!");
+            throw new PersistenceException(
+                "Cannot save authentication into an inactive session!"
+            );
         }
 
         if (!$this->session->regenerateID()) {
             throw new PersistenceException("Unable to regenerate session ID!");
         }
-        
+
         $this->session->set($this->parameterName, serialize($authentication));
         $this->session->set("ip", $this->current_ip);
-        $this->session->set("time", time()+$this->expirationTime);
+        $this->session->set("time", time() + $this->expirationTime);
     }
 
     /**
      * Restores authentication state from the session
      *
-     * Requires an active session. Validates stored metadata, checks the
-     * client IP and idle deadline, and refreshes the deadline before restoring
-     * the payload. Attempts to clear the entire session for invalid or expired
-     * state. A zero configured duration disables the driver's idle expiry check.
+     * Requires an active session. Validates stored metadata, checks the client
+     * IP and idle deadline, and refreshes the deadline before restoring the
+     * payload. Attempts to clear the entire session for invalid or expired
+     * state. A zero configured duration disables the driver's idle expiry
+     * check.
      *
-     * @return LoggedInUserInfo|null Stored authentication state, or null when absent or expired
-     * @throws HijackException If the recorded IP differs from the current IP and cleanup succeeds
-     * @throws PersistenceException If the session is inactive, payload validation fails, or ID rotation fails
+     * @return LoggedInUserInfo | null Stored authentication state, or null when
+     * absent or expired
+     * @throws HijackException If the recorded IP differs from the current IP
+     * and cleanup succeeds
+     * @throws PersistenceException If the session is inactive, payload
+     * validation fails, or ID rotation fails
      * @throws \Throwable If the consumer session implementation fails
      */
     public function load(): ?LoggedInUserInfo
     {
         // Session lifecycle belongs to the consumer.
         if (!$this->session->isStarted()) {
-            throw new PersistenceException("Session persistence requires an active session; configure and start it before invoking security");
+            throw new PersistenceException(
+                "Session persistence requires an active session; " .
+                    "configure and start it before invoking security"
+            );
         }
 
         $payload = $this->session->get($this->parameterName);
@@ -118,25 +137,25 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
         }
 
         // session hijacking prevention: session id is tied to a single ip
-        if ($this->current_ip!=$ip) {
+        if ($this->current_ip != $ip) {
             $this->clear();
             throw new HijackException("Session hijacking attempt!");
         }
 
         // Invalidate authentication after its independent idle deadline.
-        if ($this->expirationTime && time()>$deadline) {
+        if ($this->expirationTime && time() > $deadline) {
             $this->clear();
             return null;
         }
 
         // update last time
-        $this->session->set("time", time()+$this->expirationTime);
+        $this->session->set("time", time() + $this->expirationTime);
 
         try {
             $result = @unserialize(
                 $payload,
                 ["allowed_classes" => [LoggedInUserInfo::class]]
-                );
+            );
         } catch (\Throwable $exception) {
             $this->clear();
 
@@ -146,7 +165,7 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
                 $exception
             );
         }
-        
+
         if (!$result instanceof LoggedInUserInfo) {
             $this->clear();
             throw new PersistenceException("Session data is invalid");
@@ -160,7 +179,8 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
      * Removes all session entries, including application data unrelated to
      * authentication, and deletes the old session ID during regeneration.
      *
-     * @throws PersistenceException If the session is inactive or its ID cannot be regenerated
+     * @throws PersistenceException If the session is inactive or its ID cannot
+     * be regenerated
      */
     public function clear(): void
     {
@@ -178,5 +198,4 @@ final class PersistenceDriver implements \Lucinda\WebSecurity\PersistenceDrivers
             );
         }
     }
-
 }

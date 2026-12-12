@@ -17,7 +17,8 @@ interface FormLogin
      *
      * @param string $username Submitted username
      * @param string $password Submitted password
-     * @return int|string|null Non-empty local user ID on success; null when authentication is rejected
+     * @return int | string | null Non-empty local user ID on success; null when
+     * authentication is rejected
      */
     public function login(string $username, string $password): int|string|null;
 }

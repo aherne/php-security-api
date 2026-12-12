@@ -2,7 +2,9 @@
 
 namespace Lucinda\WebSecurity\Configuration\Persistence;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\Configuration\FieldValidator;
 use Lucinda\WebSecurity\PersistenceDrivers\CookieSameSiteOptions;
 
@@ -12,18 +14,34 @@ use Lucinda\WebSecurity\PersistenceDrivers\CookieSameSiteOptions;
 final class RememberMe extends AbstractPersistence
 {
     public const DEFAULT_PARAMETER_NAME = "uid";
-    public const DEFAULT_EXPIRATION_TIME = 24*3600;
+    public const DEFAULT_EXPIRATION_TIME = 24 * 3600;
+    /**
+     * Request or cookie parameter carrying the persistence token
+     */
     private string $parameterName;
+    /**
+     * Secret used to authenticate or encrypt the security token
+     */
     private string $secret;
+    /**
+     * Whether browser scripts are prevented from reading the cookie
+     */
     private ?bool $isHttpOnly = null;
+    /**
+     * Whether authentication cookies require HTTPS
+     */
     private ?bool $isHttpsOnly = null;
+    /**
+     * SameSite policy selected for the session or response cookie
+     */
     private ?CookieSameSiteOptions $sameSite = null;
 
     /**
      * Sets up object state from the remember_me XML tag
      *
      * @param \SimpleXMLElement $xml The remember_me XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -36,7 +54,8 @@ final class RememberMe extends AbstractPersistence
     }
 
     /**
-     * Detects the remember-me cookie name based on 'parameter_name' tag attribute
+     * Detects the remember-me cookie name based on 'parameter_name' tag
+     * attribute
      *
      * Uses DEFAULT_PARAMETER_NAME when the attribute is missing or empty.
      *
@@ -44,13 +63,15 @@ final class RememberMe extends AbstractPersistence
      */
     private function setParameterName(\SimpleXMLElement $xml): void
     {
-        $this->parameterName = !empty($xml["parameter_name"])?(string) $xml["parameter_name"]:self::DEFAULT_PARAMETER_NAME;
+        $this->parameterName = !empty(
+            $xml["parameter_name"]
+        ) ? (string) $xml["parameter_name"] : self::DEFAULT_PARAMETER_NAME;
     }
 
     /**
      * Gets the remember-me cookie name
      *
-     * @return string
+     * @return string Request or cookie parameter carrying the persistence token
      */
     public function getParameterName(): string
     {
@@ -66,7 +87,9 @@ final class RememberMe extends AbstractPersistence
     private function setSecret(\SimpleXMLElement $xml): void
     {
         if (empty($xml["secret"])) {
-            throw new ConfigurationException("Attribute 'secret' must be set for tag 'remember_me'");
+            throw new ConfigurationException(
+                "Attribute 'secret' must be set for tag 'remember_me'"
+            );
         }
         $this->secret = (string) $xml["secret"];
     }
@@ -74,7 +97,7 @@ final class RememberMe extends AbstractPersistence
     /**
      * Gets the token encryption secret
      *
-     * @return string
+     * @return string Secret used to authenticate or encrypt the security token
      */
     public function getSecret(): string
     {
@@ -95,14 +118,20 @@ final class RememberMe extends AbstractPersistence
             $this->expiration = self::DEFAULT_EXPIRATION_TIME;
         } else {
             $validator = new FieldValidator();
-            $this->expiration = $validator->getValidInteger($xml, "expiration", 1);
+            $this->expiration = $validator->getValidInteger(
+                $xml,
+                "expiration",
+                1
+            );
         }
     }
 
     /**
-     * Detects the cookie HttpOnly flag based on the optional 'is_http_only' tag attribute
+     * Detects the cookie HttpOnly flag based on the optional 'is_http_only' tag
+     * attribute
      *
-     * Accepts 0 for false and 1 for true; leaves the flag unset when the attribute is absent.
+     * Accepts 0 for false and 1 for true; leaves the flag unset when the
+     * attribute is absent.
      *
      * @param \SimpleXMLElement $xml The remember_me XML tag
      * @throws ConfigurationException If provided but not an integer 0 or 1
@@ -113,14 +142,18 @@ final class RememberMe extends AbstractPersistence
             return;
         } else {
             $validator = new FieldValidator();
-            $this->isHttpOnly = $validator->getValidBoolean($xml, "is_http_only");
+            $this->isHttpOnly = $validator->getValidBoolean(
+                $xml,
+                "is_http_only"
+            );
         }
     }
 
     /**
      * Gets the cookie HttpOnly flag, or null when the attribute was absent
      *
-     * @return ?bool
+     * @return ?bool Whether browser scripts are prevented from reading the
+     * cookie
      */
     public function getIsHttpOnly(): ?bool
     {
@@ -128,9 +161,11 @@ final class RememberMe extends AbstractPersistence
     }
 
     /**
-     * Detects the cookie Secure flag based on the optional 'is_https_only' tag attribute
+     * Detects the cookie Secure flag based on the optional 'is_https_only' tag
+     * attribute
      *
-     * Accepts 0 for false and 1 for true; leaves the flag unset when the attribute is absent.
+     * Accepts 0 for false and 1 for true; leaves the flag unset when the
+     * attribute is absent.
      *
      * @param \SimpleXMLElement $xml The remember_me XML tag
      * @throws ConfigurationException If provided but not an integer 0 or 1
@@ -141,14 +176,17 @@ final class RememberMe extends AbstractPersistence
             return;
         } else {
             $validator = new FieldValidator();
-            $this->isHttpsOnly = $validator->getValidBoolean($xml, "is_https_only");
+            $this->isHttpsOnly = $validator->getValidBoolean(
+                $xml,
+                "is_https_only"
+            );
         }
     }
 
     /**
      * Gets the cookie Secure flag, or null when the attribute was absent
      *
-     * @return ?bool
+     * @return ?bool Whether authentication cookies require HTTPS
      */
     public function getIsHttpsOnly(): ?bool
     {
@@ -156,7 +194,8 @@ final class RememberMe extends AbstractPersistence
     }
 
     /**
-     * Detects the cookie SameSite option based on the optional 'same_site' tag attribute
+     * Detects the cookie SameSite option based on the optional 'same_site' tag
+     * attribute
      *
      * @param \SimpleXMLElement $xml The remember_me XML tag
      * @throws ConfigurationException If provided but not None, Strict or Lax
@@ -167,14 +206,19 @@ final class RememberMe extends AbstractPersistence
             return;
         } else {
             $validator = new FieldValidator();
-            $this->sameSite = $validator->getValidEnum($xml, "same_site", CookieSameSiteOptions::class);
+            $this->sameSite = $validator->getValidEnum(
+                $xml,
+                "same_site",
+                CookieSameSiteOptions::class
+            );
         }
     }
 
     /**
      * Gets the cookie SameSite option, or null when the attribute was absent
      *
-     * @return ?CookieSameSiteOptions
+     * @return ?CookieSameSiteOptions SameSite policy selected for the session
+     * or response cookie
      */
     public function getSameSite(): ?CookieSameSiteOptions
     {

@@ -2,6 +2,7 @@
 
 namespace Lucinda\WebSecurity\Configuration;
 
+use Lucinda\WebSecurity\Exceptions\Configuration\Exception;
 use Lucinda\WebSecurity\Configuration\Authentication\Form;
 use Lucinda\WebSecurity\Configuration\Authentication\Logout;
 use Lucinda\WebSecurity\Configuration\Authentication\Oauth2;
@@ -12,9 +13,14 @@ use Lucinda\WebSecurity\Configuration\Authentication\Oauth2;
 final class Authentication
 {
     /**
+     * Configured authentication mechanisms in their evaluation order
+     *
      * @var array<Form|Oauth2>
      */
     private array $loginMethods = [];
+    /**
+     * Configured logout action, or null when logout is disabled
+     */
     private Logout $logoutMethod;
 
     /**
@@ -26,7 +32,9 @@ final class Authentication
     public function __construct(\SimpleXMLElement $xml)
     {
         if (!isset($xml->authentication)) {
-            throw new Exception("Tag 'authentication', child of 'security' is required!");
+            throw new Exception(
+                "Tag 'authentication', child of 'security' is required!"
+            );
         }
         $subXML = $xml->authentication;
 
@@ -38,7 +46,8 @@ final class Authentication
      * Detects login method configurations from 'form' and 'oauth2' child tags
      *
      * @param \SimpleXMLElement $xml The authentication XML tag
-     * @throws Exception If no login method is configured or a child configuration is invalid
+     * @throws Exception If no login method is configured or a child
+     * configuration is invalid
      */
     private function setLoginMethods(\SimpleXMLElement $xml): void
     {
@@ -49,7 +58,10 @@ final class Authentication
             $this->loginMethods[] = new Oauth2($xml->oauth2);
         }
         if (empty($this->loginMethods)) {
-            throw new Exception("Tag 'authentication' must have at least a 'form' or an 'oauth2' subtag!");
+            throw new Exception(
+                "Tag 'authentication' must have at least a 'form' " .
+                    "or an 'oauth2' subtag!"
+            );
         }
     }
 
@@ -57,12 +69,15 @@ final class Authentication
      * Detects logout configuration from the required 'logout' child tag
      *
      * @param \SimpleXMLElement $xml The authentication XML tag
-     * @throws Exception If the child tag is missing or its configuration is invalid
+     * @throws Exception If the child tag is missing or its configuration is
+     * invalid
      */
     private function setLogoutMethod(\SimpleXMLElement $xml): void
     {
         if (!isset($xml->logout)) {
-            throw new Exception("Tag 'authentication' must have a 'logout' subtag!");
+            throw new Exception(
+                "Tag 'authentication' must have a 'logout' subtag!"
+            );
         }
         $this->logoutMethod = new Logout($xml->logout);
     }
@@ -70,7 +85,8 @@ final class Authentication
     /**
      * Gets detected login method configurations
      *
-     * @return array<Form|Oauth2>
+     * @return array<Form | Oauth2> Configured authentication mechanisms in
+     * their evaluation order
      */
     public function getLoginMethods(): array
     {
@@ -80,7 +96,7 @@ final class Authentication
     /**
      * Gets detected logout configuration
      *
-     * @return Logout
+     * @return Logout Configured logout action, or null when logout is disabled
      */
     public function getLogoutMethod(): Logout
     {

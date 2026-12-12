@@ -2,6 +2,7 @@
 
 namespace Lucinda\WebSecurity\Configuration;
 
+use Lucinda\WebSecurity\Exceptions\Configuration\Exception;
 use Lucinda\WebSecurity\Configuration\Authorization\ByDAO;
 use Lucinda\WebSecurity\Configuration\Authorization\ByXML;
 
@@ -11,6 +12,8 @@ use Lucinda\WebSecurity\Configuration\Authorization\ByXML;
 final class Authorization
 {
     /**
+     * Method names discovered in the source or test class
+     *
      * @var array<ByDAO|ByXML>
      */
     private array $methods = [];
@@ -24,7 +27,9 @@ final class Authorization
     public function __construct(\SimpleXMLElement $xml)
     {
         if (!isset($xml->authorization)) {
-            throw new Exception("Tag 'authorization', child of 'security' is required!");
+            throw new Exception(
+                "Tag 'authorization', child of 'security' is required!"
+            );
         }
         $subXML = $xml->authorization;
 
@@ -33,10 +38,12 @@ final class Authorization
     }
 
     /**
-     * Detects authorization configuration from 'by_dao' or 'by_route' child tags
+     * Detects authorization configuration from 'by_dao' or 'by_route' child
+     * tags
      *
      * @param \SimpleXMLElement $xml The authorization XML tag
-     * @throws Exception If neither method is configured or a child configuration is invalid
+     * @throws Exception If neither method is configured or a child
+     * configuration is invalid
      */
     private function setMethods(\SimpleXMLElement $xml): void
     {
@@ -47,7 +54,10 @@ final class Authorization
             $this->methods[] = new ByXML($xml->by_route);
         }
         if (empty($this->methods)) {
-            throw new Exception("Tag 'authorization' must have at least a 'by_dao' or a 'by_route' subtag!");
+            throw new Exception(
+                "Tag 'authorization' must have at least a 'by_dao' " .
+                    "or a 'by_route' subtag!"
+            );
         }
     }
 
@@ -60,14 +70,18 @@ final class Authorization
     private function validate(\SimpleXMLElement $xml): void
     {
         if (isset($xml->by_dao) && isset($xml->by_route)) {
-            throw new Exception("Tag 'authorization' cannot have both 'by_dao' or a 'by_route' subtags!");
+            throw new Exception(
+                "Tag 'authorization' cannot have both 'by_dao' or " .
+                    "a 'by_route' subtags!"
+            );
         }
     }
 
     /**
      * Gets detected authorization method configurations
      *
-     * @return array<ByDAO|ByXML>
+     * @return array<ByDAO | ByXML> Method names discovered in the source or
+     * test class
      */
     public function getMethods(): array
     {

@@ -45,6 +45,8 @@ final class ConfigurationTest
     {
         $actual = Fixture::configuration(true)->getMultiFactorAuthentication();
 
-        return (new Objects($actual))->assertInstanceOf(MultiFactorAuthentication::class);
+        return (new Objects(
+            $actual
+        ))->assertInstanceOf(MultiFactorAuthentication::class);
     }
 }

@@ -14,14 +14,21 @@ namespace Lucinda\WebSecurity\Security\Authorization;
  */
 final class Result
 {
+    /**
+     * Security outcome or authentication stage represented by this packet
+     */
     private ResultStatus $status;
+    /**
+     * Callback destination selected by the authorization decision
+     */
     private string $callbackURI;
 
     /**
      * Stores an authorization decision and its callback route
      *
      * @param ResultStatus $status Resource-access decision
-     * @param string $callbackURI Configured failure route, or an empty string when no callback is needed
+     * @param string $callbackURI Configured failure route, or an empty string
+     * when no callback is needed
      */
     public function __construct(ResultStatus $status, string $callbackURI)
     {
@@ -42,7 +49,8 @@ final class Result
     /**
      * Gets the configured failure route without performing a redirect
      *
-     * @return string Failure route before application-context prefixing, or an empty string when none is specified
+     * @return string Failure route before application-context prefixing, or an
+     * empty string when none is specified
      */
     public function getCallbackURI(): string
     {

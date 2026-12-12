@@ -13,12 +13,16 @@ namespace Lucinda\WebSecurity\Security\Authorization;
  */
 abstract class Generic
 {
+    /**
+     * Authorization decision retained by this policy
+     */
     private Result $result;
 
     /**
      * Stores the result computed by a concrete authorization implementation
      *
-     * @param Result $result Authorization decision and associated failure callback
+     * @param Result $result Authorization decision and associated failure
+     * callback
      */
     protected function setResult(Result $result): void
     {

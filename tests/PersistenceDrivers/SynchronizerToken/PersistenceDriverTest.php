@@ -6,7 +6,8 @@ use Lucinda\UnitTest\Validator\Arrays;
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
-use Lucinda\WebSecurity\PersistenceDrivers\SynchronizerToken\PersistenceDriver;
+use
+    Lucinda\WebSecurity\PersistenceDrivers\SynchronizerToken\PersistenceDriver;
 
 final class PersistenceDriverTest
 {
@@ -20,7 +21,9 @@ final class PersistenceDriverTest
         $driver = $this->driver();
         $driver->setAccessToken("incoming-token");
 
-        return (new Strings($driver->getAccessToken()))->assertEquals("incoming-token");
+        return (new Strings(
+            $driver->getAccessToken()
+        ))->assertEquals("incoming-token");
     }
 
     public function getAccessToken()
@@ -28,7 +31,9 @@ final class PersistenceDriverTest
         $driver = $this->driver();
         $driver->setAccessToken("incoming-token");
 
-        return (new Strings($driver->getAccessToken()))->assertEquals("incoming-token");
+        return (new Strings(
+            $driver->getAccessToken()
+        ))->assertEquals("incoming-token");
     }
 
     public function save()
@@ -47,7 +52,9 @@ final class PersistenceDriverTest
         $driver->save($expected);
         $actual = $driver->load();
 
-        return (new Arrays([$actual->getUserID(), $actual->getAuthenticatedStage()]))
+        return (new Arrays(
+            [$actual->getUserID(), $actual->getAuthenticatedStage()]
+        ))
             ->assertIdentical([7, AuthenticationStage::AUTHENTICATED]);
     }
 

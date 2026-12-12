@@ -7,8 +7,10 @@ use Lucinda\UnitTest\Validator\Objects;
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication;
 use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication\Totp;
-use Test\Lucinda\WebSecurity\mocks\Authentication\MultiFactorAuthenticationDAO;
-use Test\Lucinda\WebSecurity\mocks\Authentication\MultiFactorAuthenticationThrottler;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authentication\MultiFactorAuthenticationDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authentication\MultiFactorAuthenticationThrottler;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class MultiFactorAuthenticationTest
@@ -22,14 +24,18 @@ final class MultiFactorAuthenticationTest
     {
         $actual = $this->configuration()->getDAO();
 
-        return (new Strings($actual))->assertEquals(MultiFactorAuthenticationDAO::class);
+        return (new Strings(
+            $actual
+        ))->assertEquals(MultiFactorAuthenticationDAO::class);
     }
 
     public function getThrottler()
     {
         $actual = $this->configuration()->getThrottler();
 
-        return (new Strings($actual))->assertEquals(MultiFactorAuthenticationThrottler::class);
+        return (new Strings(
+            $actual
+        ))->assertEquals(MultiFactorAuthenticationThrottler::class);
     }
 
     public function getExpiration()
@@ -94,6 +100,4 @@ final class MultiFactorAuthenticationTest
 
         return (new Strings($actual))->assertEquals("mfa/expired");
     }
-        
-
 }

@@ -32,14 +32,18 @@ final class RequestTest
     {
         $request = $this->request();
 
-        return (new Strings($request->getContextPath()))->assertEquals("/application/");
+        return (new Strings(
+            $request->getContextPath()
+        ))->assertEquals("/application/");
     }
 
     public function setIpAddress()
     {
         $request = $this->request();
 
-        return (new Strings($request->getIpAddress()))->assertEquals("192.0.2.10");
+        return (new Strings(
+            $request->getIpAddress()
+        ))->assertEquals("192.0.2.10");
     }
 
     public function setMethod()
@@ -53,14 +57,18 @@ final class RequestTest
     {
         $request = $this->request();
 
-        return (new Arrays($request->getParameters()))->assertIdentical(["field" => "value"]);
+        return (new Arrays(
+            $request->getParameters()
+        ))->assertIdentical(["field" => "value"]);
     }
 
     public function setAccessToken()
     {
         $request = $this->request();
 
-        return (new Strings($request->getAccessToken()))->assertEquals("access-token");
+        return (new Strings(
+            $request->getAccessToken()
+        ))->assertEquals("access-token");
     }
 
     public function getUri()

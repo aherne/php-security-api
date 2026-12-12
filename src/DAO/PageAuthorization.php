@@ -3,11 +3,11 @@
 namespace Lucinda\WebSecurity\DAO;
 
 /**
- * Defines the DAO base class for resolving requested pages and their public-access policy
+ * Defines the DAO base class for resolving requested pages and their
+ * public-access policy
  *
- * Register the concrete subclass through the 'page_dao' attribute
- * of security > authorization > by_dao.
- * The library constructs it with the requested route.
+ * Register the concrete subclass through the 'page_dao' attribute of security >
+ * authorization > by_dao. The library constructs it with the requested route.
  *
  * @see \Lucinda\WebSecurity\Configuration\Authorization\ByDAO
  */
@@ -20,7 +20,8 @@ interface PageAuthorization
      * Public pages bypass the user-specific permission check.
      *
      * @param int $pageID ID of the respective page already detected.
-     * @return bool True for a public page; false when authentication and permission checks are required
+     * @return bool True for a public page; false when authentication and
+     * permission checks are required
      */
     public function isPublic(int $pageID): bool;
 

@@ -2,7 +2,9 @@
 
 namespace Lucinda\WebSecurity\Configuration\Authentication;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\DAO\Logout as LogoutDAO;
 
 /**
@@ -11,15 +13,25 @@ use Lucinda\WebSecurity\DAO\Logout as LogoutDAO;
 final class Logout extends Generic
 {
     public const DEFAULT_PARAMETER_CSRF = "csrf";
+    /**
+     * Persistence contract used to read or update this security state
+     */
     private string $dao;
+    /**
+     * Validated route that supplies this authentication action
+     */
     private string $pageSource;
+    /**
+     * Request parameter carrying the CSRF proof
+     */
     private string $parameterCsrf;
-    
+
     /**
      * Sets up object state from the logout XML tag
      *
      * @param \SimpleXMLElement $xml The logout XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -34,16 +46,21 @@ final class Logout extends Generic
      * Detects DAO\Logout class based on 'dao' tag attribute
      *
      * @param \SimpleXMLElement $xml The logout XML tag
-     * @throws ConfigurationException If missing or the class does not implement LogoutDAO
+     * @throws ConfigurationException If missing or the class does not implement
+     * LogoutDAO
      */
     private function setDAO(\SimpleXMLElement $xml): void
     {
         $daoClass = (string) $xml["dao"];
         if (empty($daoClass)) {
-            throw new ConfigurationException("Attribute 'dao' must be set for tag 'logout'");
+            throw new ConfigurationException(
+                "Attribute 'dao' must be set for tag 'logout'"
+            );
         }
         if (!is_subclass_of($daoClass, LogoutDAO::class)) {
-            throw new ConfigurationException("DAO must be instance of ".LogoutDAO::class);
+            throw new ConfigurationException(
+                "DAO must be instance of " . LogoutDAO::class
+            );
         }
         $this->dao = $daoClass;
     }
@@ -51,7 +68,8 @@ final class Logout extends Generic
     /**
      * Gets detected DAO\Logout class name
      *
-     * @return class-string<LogoutDAO>
+     * @return class-string<LogoutDAO> Persistence contract used to read or
+     * update this security state
      */
     public function getDAO(): string
     {
@@ -67,7 +85,9 @@ final class Logout extends Generic
     private function setPageSource(\SimpleXMLElement $xml): void
     {
         if (empty($xml["page"])) {
-            throw new ConfigurationException("Attribute 'page' must be set for tag 'logout'");
+            throw new ConfigurationException(
+                "Attribute 'page' must be set for tag 'logout'"
+            );
         }
         $this->pageSource = (string) $xml["page"];
     }
@@ -75,7 +95,7 @@ final class Logout extends Generic
     /**
      * Gets logout route
      *
-     * @return string
+     * @return string Validated route that supplies this authentication action
      */
     public function getPageSource(): string
     {
@@ -83,7 +103,8 @@ final class Logout extends Generic
     }
 
     /**
-     * Detects the POST parameter holding the CSRF challenge based on 'csrf' tag attribute
+     * Detects the POST parameter holding the CSRF challenge based on 'csrf' tag
+     * attribute
      *
      * Uses DEFAULT_PARAMETER_CSRF when the attribute is missing or empty.
      *
@@ -91,13 +112,15 @@ final class Logout extends Generic
      */
     private function setParameterCsrf(\SimpleXMLElement $xml): void
     {
-        $this->parameterCsrf = !empty($xml["csrf"])?(string) $xml["csrf"]:self::DEFAULT_PARAMETER_CSRF;
+        $this->parameterCsrf = !empty(
+            $xml["csrf"]
+        ) ? (string) $xml["csrf"] : self::DEFAULT_PARAMETER_CSRF;
     }
 
     /**
      * Gets the POST parameter name holding the CSRF challenge
      *
-     * @return string
+     * @return string Request parameter carrying the CSRF proof
      */
     public function getParameterCsrf(): string
     {

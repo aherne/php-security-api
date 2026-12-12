@@ -44,9 +44,12 @@ final class Request
     private string $accessToken = "";
 
     /**
-     * @var array<string,mixed> Normalized request parameters keyed by field name
+     * Request values inspected by the configured authentication stages
+     *
+     * @var array<string, mixed> Normalized request parameters keyed by field
+     * name
      */
-    private array $parameters=[];
+    private array $parameters = [];
 
     /**
      * Sets the application-relative route requested by the client
@@ -64,7 +67,8 @@ final class Request
     /**
      * Sets the application context path used to build callback URLs
      *
-     * @param string $contextPath URL path prefix, without a required trailing slash
+     * @param string $contextPath URL path prefix, without a required trailing
+     * slash
      */
     public function setContextPath(string $contextPath): void
     {
@@ -97,7 +101,8 @@ final class Request
     /**
      * Sets request parameters available to authentication and MFA handlers
      *
-     * @param array<string,mixed> $parameters Parameters keyed by their configured field names
+     * @param array<string, mixed> $parameters Parameters keyed by their
+     * configured field names
      */
     public function setParameters(array $parameters): void
     {
@@ -105,11 +110,13 @@ final class Request
     }
 
     /**
-     * Sets the authentication token extracted from a Bearer authorization header
+     * Sets the authentication token extracted from a Bearer authorization
+     * header
      *
      * Supply only the token value, without the `Bearer` scheme prefix.
      *
-     * @param string $accessToken Encoded persistence token, or an empty string when absent
+     * @param string $accessToken Encoded persistence token, or an empty string
+     * when absent
      */
     public function setAccessToken(string $accessToken): void
     {
@@ -159,7 +166,8 @@ final class Request
     /**
      * Gets normalized request parameters
      *
-     * @return array<string,mixed> Parameters supplied through setParameters(), or an empty array by default
+     * @return array<string, mixed> Parameters supplied through setParameters(),
+     * or an empty array by default
      */
     public function getParameters(): array
     {
@@ -169,7 +177,8 @@ final class Request
     /**
      * Gets the explicit bearer authentication token
      *
-     * @return string Token supplied through setAccessToken(), or an empty string by default
+     * @return string Token supplied through setAccessToken(), or an empty
+     * string by default
      */
     public function getAccessToken(): string
     {

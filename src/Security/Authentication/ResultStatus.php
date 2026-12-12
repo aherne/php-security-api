@@ -15,11 +15,13 @@ namespace Lucinda\WebSecurity\Security\Authentication;
 enum ResultStatus: int
 {
     /**
-     * Primary identity was verified; the wrapper must still evaluate MFA requirements
+     * Primary identity was verified; the wrapper must still evaluate MFA
+     * requirements
      */
     case IDENTITY_VERIFIED = 7;
     /**
-     * Login was accepted; the enclosing wrapper performs authentication persistence
+     * Login was accepted; the enclosing wrapper performs authentication
+     * persistence
      */
     case LOGIN_OK = 1;
     /**
@@ -35,15 +37,18 @@ enum ResultStatus: int
      */
     case LOGIN_PENDING = 8;
     /**
-     * The logout DAO accepted the operation; the wrapper must still clear persistence
+     * The logout DAO accepted the operation; the wrapper must still clear
+     * persistence
      */
     case LOGOUT_OK = 3;
     /**
-     * Logout was rejected by request validation, CSRF validation, or the logout DAO
+     * Logout was rejected by request validation, CSRF validation, or the logout
+     * DAO
      */
     case LOGOUT_FAILED = 4;
     /**
-     * Continue through the callback, such as provider authorization or an already-satisfied login/logout request
+     * Continue through the callback, such as provider authorization or an
+     * already-satisfied login/logout request
      */
     case DEFERRED = 5;
 }

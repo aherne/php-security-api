@@ -23,7 +23,9 @@ final class CookieSecurityOptionsTest
 
     public function setExpirationTime()
     {
-        return (new Integers($this->options()->getExpirationTime()))->assertEquals(1200);
+        return (new Integers(
+            $this->options()->getExpirationTime()
+        ))->assertEquals(1200);
     }
 
     public function getExpirationTime()
@@ -55,7 +57,9 @@ final class CookieSecurityOptionsTest
     {
         $actual = $this->options()->getSameSite();
 
-        return (new Arrays([$actual]))->assertIdentical([CookieSameSiteOptions::STRICT]);
+        return (new Arrays(
+            [$actual]
+        ))->assertIdentical([CookieSameSiteOptions::STRICT]);
     }
 
     public function getSameSite()

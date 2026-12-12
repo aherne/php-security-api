@@ -2,14 +2,18 @@
 
 namespace Lucinda\WebSecurity\Security;
 
-use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication as Configuration;
+use
+    Lucinda\WebSecurity\Configuration\MultiFactorAuthentication as
+    Configuration;
 use Lucinda\WebSecurity\Packets\MultiFactor as MultiFactorPacket;
 use Lucinda\WebSecurity\Packets\Throttling as ThrottlingPacket;
 use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
 use Lucinda\WebSecurity\Request;
 use Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp;
-use Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as MultifactorResultStatus;
+use
+    Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as
+    MultifactorResultStatus;
 
 /**
  * Evaluates authentication-stage deadlines and executes MFA when needed
@@ -26,30 +30,42 @@ use Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus as Multi
  */
 final class MultiFactorAuthentication
 {
+    /**
+     * Decision packet produced by this security stage, or null when no stage
+     * applies
+     */
     private MultiFactorPacket|ThrottlingPacket|null $outcome = null;
 
     /**
-     * Constructs and executes MFA evaluation for the supplied authentication state
+     * Constructs and executes MFA evaluation for the supplied authentication
+     * state
      *
      * Delegated processing may modify enrollment data, consume a verified
      * counter, or record a failed attempt.
      *
-     * @param Configuration $configuration Parsed MFA settings and configured DAO classes
+     * @param Configuration $configuration Parsed MFA settings and configured
+     * DAO classes
      * @param Request $request Current request to evaluate
-     * @param LoggedInUserInfo|null $userInfo Persisted authentication state, or null when no identity is available
+     * @param LoggedInUserInfo | null $userInfo Persisted authentication state,
+     * or null when no identity is available
      * @throws \Throwable If a DAO, throttler, or TOTP operation fails
      */
-    public function __construct(Configuration $configuration, Request $request, ?LoggedInUserInfo $userInfo = null)
-    {
+    public function __construct(
+        Configuration $configuration,
+        Request $request,
+        ?LoggedInUserInfo $userInfo = null
+    ) {
         if ($userInfo === null) {
             // not logged in => no MFA
-            return; 
+            return;
         }
-        
+
         $validUntil = $userInfo->getStageValidUntil();
         $now = time();
 
-        if ($userInfo->getAuthenticatedStage() === AuthenticationStage::PENDING_MFA) {
+        if (
+            $userInfo->getAuthenticatedStage() === AuthenticationStage::PENDING_MFA
+        ) {
             if ($validUntil === null || $now >= $validUntil) {
                 // PENDING_MFA and deadline expired
                 $outcome = new MultiFactorPacket();
@@ -67,9 +83,18 @@ final class MultiFactorAuthentication
         }
 
         // Authenticated with null/expired validity: evaluate MFA.
-        $this->outcome = $this->authenticateByTotp($configuration, $request, $userInfo->getUserID());
-        if ($this->outcome instanceof MultiFactorPacket && $this->outcome->getStatus() == MultifactorResultStatus::SUCCEEDED) {
-            $this->outcome->setValidUntil(time()+$configuration->getExpiration());
+        $this->outcome = $this->authenticateByTotp(
+            $configuration,
+            $request,
+            $userInfo->getUserID()
+        );
+        if (
+            $this->outcome instanceof MultiFactorPacket
+                && $this->outcome->getStatus() == MultifactorResultStatus::SUCCEEDED
+        ) {
+            $this->outcome->setValidUntil(
+                time() + $configuration->getExpiration()
+            );
         }
     }
 
@@ -78,16 +103,17 @@ final class MultiFactorAuthentication
      *
      * @param Configuration $configuration Parsed MFA and TOTP settings
      * @param Request $request Current request to evaluate
-     * @param int|string $userID Non-empty local ID whose MFA requirements are evaluated
-     * @return MultiFactorPacket|ThrottlingPacket|null Computed TOTP outcome, or null when none is produced
+     * @param int | string $userID Non-empty local ID whose MFA requirements are
+     * evaluated
+     * @return MultiFactorPacket | ThrottlingPacket | null Computed TOTP
+     * outcome, or null when none is produced
      * @throws \Throwable If a DAO, throttler, or TOTP operation fails
      */
     private function authenticateByTotp(
         Configuration $configuration,
         Request $request,
         int|string $userID
-    ): MultiFactorPacket|ThrottlingPacket|null
-    {
+    ): MultiFactorPacket|ThrottlingPacket|null {
         $authenticator = new Totp($configuration, $request, $userID);
         return $authenticator->getOutcome();
     }
@@ -95,7 +121,8 @@ final class MultiFactorAuthentication
     /**
      * Gets the MFA outcome computed during construction
      *
-     * @return MultiFactorPacket|ThrottlingPacket|null Computed outcome, or null for absent user state or still-fresh authentication
+     * @return MultiFactorPacket | ThrottlingPacket | null Computed outcome, or
+     * null for absent user state or still-fresh authentication
      */
     public function getOutcome(): MultiFactorPacket|ThrottlingPacket|null
     {

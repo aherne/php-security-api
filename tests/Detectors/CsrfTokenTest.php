@@ -11,7 +11,10 @@ final class CsrfTokenTest
 {
     public function generate()
     {
-        $detector = new CsrfToken(Fixture::configuration()->getCsrf(), "127.0.0.1");
+        $detector = new CsrfToken(
+            Fixture::configuration()->getCsrf(),
+            "127.0.0.1"
+        );
         $token = $detector->generate(7);
 
         return (new Strings($token))->assertNotEmpty();
@@ -19,7 +22,10 @@ final class CsrfTokenTest
 
     public function isValid()
     {
-        $detector = new CsrfToken(Fixture::configuration()->getCsrf(), "127.0.0.1");
+        $detector = new CsrfToken(
+            Fixture::configuration()->getCsrf(),
+            "127.0.0.1"
+        );
         $token = $detector->generate(7);
         $isValid = $detector->isValid($token, 7);
 

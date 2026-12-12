@@ -3,12 +3,13 @@
 namespace Lucinda\WebSecurity\PersistenceDrivers;
 
 /**
- * Carries cookie security attributes and lifetime settings for persistence drivers
+ * Carries cookie security attributes and lifetime settings for persistence
+ * drivers
  *
  * Defaults to HttpOnly and Secure disabled, SameSite Lax, and a zero duration.
  * The duration is interpreted by each driver: sessions use it for cookie
- * lifetime and idle expiration, while remember-me uses it for cookie and
- * token expiration. Zero is not a universal unlimited-lifetime setting.
+ * lifetime and idle expiration, while remember-me uses it for cookie and token
+ * expiration. Zero is not a universal unlimited-lifetime setting.
  *
  * @see CookieSameSiteOptions
  * @see Session\PersistenceDriver
@@ -16,15 +17,29 @@ namespace Lucinda\WebSecurity\PersistenceDrivers;
  */
 final class CookieSecurityOptions
 {
+    /**
+     * Whether browser scripts are prevented from reading the cookie
+     */
     private bool $isHttpOnly = false;
+    /**
+     * Whether the cookie is restricted to secure transport
+     */
     private bool $isSecure = false;
+    /**
+     * SameSite policy selected for the session or response cookie
+     */
     private CookieSameSiteOptions $sameSite = CookieSameSiteOptions::LAX;
+    /**
+     * Validity or idle-timeout duration in seconds, interpreted by the
+     * consuming driver
+     */
     private int $expirationTime = 0;
 
     /**
      * Sets the lifetime or idle timeout used by the persistence driver
      *
-     * @param int $expirationTime Duration in seconds, interpreted by the consuming driver
+     * @param int $expirationTime Duration in seconds, interpreted by the
+     * consuming driver
      */
     public function setExpirationTime(int $expirationTime): void
     {
@@ -44,7 +59,8 @@ final class CookieSecurityOptions
     /**
      * Sets whether the cookie should carry the HttpOnly attribute
      *
-     * @param bool $isHttpOnly Whether browser script access to the cookie should be restricted
+     * @param bool $isHttpOnly Whether browser script access to the cookie
+     * should be restricted
      */
     public function setIsHttpOnly(bool $isHttpOnly): void
     {
@@ -64,7 +80,8 @@ final class CookieSecurityOptions
     /**
      * Sets whether the cookie should carry the Secure attribute
      *
-     * @param bool $isSecure Whether the cookie should be restricted to secure transport
+     * @param bool $isSecure Whether the cookie should be restricted to secure
+     * transport
      */
     public function setIsSecure(bool $isSecure): void
     {

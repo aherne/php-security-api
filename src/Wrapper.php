@@ -5,14 +5,18 @@ namespace Lucinda\WebSecurity;
 use Lucinda\WebSecurity\Configuration as SecurityConfiguration;
 use Lucinda\WebSecurity\Configuration\RolesDetector;
 use Lucinda\WebSecurity\Detectors\CsrfToken;
-use Lucinda\WebSecurity\Detectors\PersistenceDrivers as PersistenceDriversDetector;
+use
+    Lucinda\WebSecurity\Detectors\PersistenceDrivers as
+    PersistenceDriversDetector;
 use Lucinda\WebSecurity\Detectors\UserInfo as UserInfoDetector;
 use Lucinda\WebSecurity\Packets\Packet;
 use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
 use Lucinda\WebSecurity\PersistenceDrivers\PersistenceDriver;
 use Lucinda\WebSecurity\Wrapper\Authentication as AuthenticationWrapper;
-use Lucinda\WebSecurity\Wrapper\MultiFactorAuthentication as MultiFactorAuthenticationWrapper;
+use
+    Lucinda\WebSecurity\Wrapper\MultiFactorAuthentication as
+    MultiFactorAuthenticationWrapper;
 use Lucinda\WebSecurity\Wrapper\Authorization as AuthorizationWrapper;
 use Lucinda\WebSecurity\Wrapper\OutcomeBuilder;
 
@@ -44,7 +48,10 @@ use Lucinda\WebSecurity\Wrapper\OutcomeBuilder;
 final class Wrapper
 {
     /**
-     * @var PersistenceDriver[] Configured persistence drivers in detection and save order
+     * Configured mechanisms for saving authentication state
+     *
+     * @var PersistenceDriver[] Configured persistence drivers in detection and
+     * save order
      */
     private array $persistenceDrivers = [];
 
@@ -64,7 +71,10 @@ final class Wrapper
     private SecurityConfiguration $configuration;
 
     /**
-     * @var array<string,OAuth2Service> Provider services keyed by configured OAuth2 provider name
+     * Provider services indexed by configured vendor name
+     *
+     * @var array<string, OAuth2Service> Provider services keyed by configured
+     * OAuth2 provider name
      */
     private array $oauth2Drivers;
 
@@ -74,7 +84,8 @@ final class Wrapper
     private ?OAuth2State $oauth2State;
 
     /**
-     * Pre-indexed XML role policy, or null when route-role authorization is not in use
+     * Pre-indexed XML role policy, or null when route-role authorization is not
+     * in use
      */
     private ?RolesDetector $rolesDetector = null;
 
@@ -84,7 +95,8 @@ final class Wrapper
     private CsrfToken $csrfToken;
 
     /**
-     * First actionable internal workflow packet, or null when execution may continue
+     * First actionable internal workflow packet, or null when execution may
+     * continue
      */
     private ?Packet $outcome = null;
 
@@ -95,13 +107,19 @@ final class Wrapper
      * detector is required only for XML route-role authorization and can be
      * prepared once by the caller from its routes document.
      *
-     * @param \SimpleXMLElement $xml Complete application XML document containing `security`
+     * @param \SimpleXMLElement $xml Complete application XML document
+     * containing `security`
      * @param Request $request Fully normalized current request
-     * @param array<string,OAuth2Service> $oauth2Drivers Provider services keyed by configured provider name
-     * @param OAuth2State|null $oauth2State One-time state store required by OAuth2 authentication
-     * @param RolesDetector|null $rolesDetector Indexed route-role policy required by XML authorization
-     * @param Session|null $session Active consumer-owned session, required for session persistence
-     * @throws \Throwable If configuration, persistence restoration, authentication, MFA, or authorization fails
+     * @param array<string, OAuth2Service> $oauth2Drivers Provider services
+     * keyed by configured provider name
+     * @param OAuth2State | null $oauth2State One-time state store required by
+     * OAuth2 authentication
+     * @param RolesDetector | null $rolesDetector Indexed route-role policy
+     * required by XML authorization
+     * @param Session | null $session Active consumer-owned session, required
+     * for session persistence
+     * @throws \Throwable If configuration, persistence restoration,
+     * authentication, MFA, or authorization fails
      */
     public function __construct(
         \SimpleXMLElement $xml,
@@ -110,21 +128,30 @@ final class Wrapper
         ?OAuth2State $oauth2State = null,
         ?RolesDetector $rolesDetector = null,
         ?Session $session = null
-        )
-    {
+    ) {
         $this->request = $request;
         $this->configuration = new SecurityConfiguration($xml);
         $this->oauth2Drivers = $oauth2Drivers;
         $this->oauth2State = $oauth2State;
         $this->rolesDetector = $rolesDetector;
 
-        $pdd = new PersistenceDriversDetector($this->configuration->getPersistence(), $request->getIpAddress(), $session);
+        $pdd = new PersistenceDriversDetector(
+            $this->configuration->getPersistence(),
+            $request->getIpAddress(),
+            $session
+        );
         $this->persistenceDrivers = $pdd->getPersistenceDrivers();
 
-        $udd = new UserInfoDetector($this->persistenceDrivers, $request->getAccessToken());
+        $udd = new UserInfoDetector(
+            $this->persistenceDrivers,
+            $request->getAccessToken()
+        );
         $this->userInfo = $udd->getUserInfo();
 
-        $this->csrfToken = new CsrfToken($this->configuration->getCsrf(), $request->getIpAddress());
+        $this->csrfToken = new CsrfToken(
+            $this->configuration->getCsrf(),
+            $request->getIpAddress()
+        );
         $this->outcome = $this->execute();
     }
 
@@ -135,7 +162,8 @@ final class Wrapper
      * actionable state-machine result and is returned immediately without
      * evaluating later stages.
      *
-     * @return Packet|null First actionable workflow packet, or null when all applicable stages allow execution
+     * @return Packet | null First actionable workflow packet, or null when all
+     * applicable stages allow execution
      * @throws \Throwable If any workflow stage fails unexpectedly
      */
     private function execute(): ?Packet
@@ -157,9 +185,11 @@ final class Wrapper
     }
 
     /**
-     * Runs primary authentication and synchronizes the resulting held user state
+     * Runs primary authentication and synchronizes the resulting held user
+     * state
      *
-     * @return Packet|null Authentication packet, or null when no handler matched or processing must continue to MFA
+     * @return Packet | null Authentication packet, or null when no handler
+     * matched or processing must continue to MFA
      * @throws \Throwable If authentication or its persistence transition fails
      */
     private function authentication(): ?Packet
@@ -172,7 +202,7 @@ final class Wrapper
             $this->oauth2Drivers,
             $this->oauth2State,
             $this->userInfo
-            );
+        );
         $outcome = $driver->run();
         $this->userInfo = $driver->getLoggedInUserInfo();
         return $outcome;
@@ -181,7 +211,8 @@ final class Wrapper
     /**
      * Runs configured MFA and synchronizes the resulting held user state
      *
-     * @return Packet|null MFA or throttling packet, or null when MFA permits authorization to continue
+     * @return Packet | null MFA or throttling packet, or null when MFA permits
+     * authorization to continue
      * @throws \Throwable If MFA evaluation or its persistence transition fails
      */
     private function multiFactorAuthentication(): ?Packet
@@ -191,7 +222,7 @@ final class Wrapper
             $this->request,
             $this->persistenceDrivers,
             $this->userInfo
-            );
+        );
         $outcome = $driver->run();
         $this->userInfo = $driver->getLoggedInUserInfo();
         return $outcome;
@@ -203,8 +234,10 @@ final class Wrapper
      * Only AUTHENTICATED state exposes a user ID to authorization. Pending MFA
      * state is represented as a guest if execution reaches this method.
      *
-     * @return Packet|null Authorization failure packet, or null when access is allowed
-     * @throws \Throwable If authorization configuration or a policy implementation fails
+     * @return Packet | null Authorization failure packet, or null when access
+     * is allowed
+     * @throws \Throwable If authorization configuration or a policy
+     * implementation fails
      */
     private function authorization(): ?Packet
     {
@@ -229,8 +262,10 @@ final class Wrapper
      * attach an access token exposed by synchronizer-token persistence. Calling
      * the method repeatedly rebuilds this public representation.
      *
-     * @return Packet|null Actionable or authenticated-user packet, or null when execution may continue as a guest
-     * @throws \Throwable If final packet enrichment, including CSRF generation, fails
+     * @return Packet | null Actionable or authenticated-user packet, or null
+     * when execution may continue as a guest
+     * @throws \Throwable If final packet enrichment, including CSRF generation,
+     * fails
      */
     public function getOutcome(): ?Packet
     {
@@ -239,7 +274,7 @@ final class Wrapper
             $this->userInfo,
             $this->csrfToken,
             $this->persistenceDrivers
-            );
+        );
         return $builder->getOutcome();
     }
 }

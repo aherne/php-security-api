@@ -4,35 +4,50 @@ namespace Lucinda\WebSecurity\Detectors;
 
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
 use Lucinda\WebSecurity\PersistenceDrivers\PersistenceDriver;
-use Lucinda\WebSecurity\PersistenceDrivers\SynchronizerToken\PersistenceDriver as TokenPersistenceDriver;
+use
+    Lucinda\WebSecurity\PersistenceDrivers\SynchronizerToken\PersistenceDriver as
+    TokenPersistenceDriver;
 
 /**
  * Detects logged in unique user identifier from persistence drivers.
  */
 final class UserInfo
 {
+    /**
+     * Account identity and authentication stage restored from persistence
+     */
     private ?LoggedInUserInfo $userInfo = null;
 
     /**
      * Sets logged in user id based on persistence drivers
      *
-     * @param PersistenceDriver[] $persistenceDrivers List of persistence drivers to detect from.
-     * @param string              $accessToken
+     * @param PersistenceDriver[] $persistenceDrivers List of persistence
+     * drivers to detect from.
+     * @param string $accessToken Access token authorizing the provider request
      */
-    public function __construct(array $persistenceDrivers, string $accessToken="")
-    {
+    public function __construct(
+        array $persistenceDrivers,
+        string $accessToken = ""
+    ) {
         $this->setUserInfo($persistenceDrivers, $accessToken);
     }
 
     /**
      * Saves detected logged in user info from persistence drivers.
      *
-     * @param PersistenceDriver[] $persistenceDrivers List of persistence drivers to detect from.
+     * @param PersistenceDriver[] $persistenceDrivers List of persistence
+     * drivers to detect from.
+     * @param string $accessToken Access token authorizing the provider request
      */
-    private function setUserInfo(array $persistenceDrivers, string $accessToken): void
-    {
+    private function setUserInfo(
+        array $persistenceDrivers,
+        string $accessToken
+    ): void {
         foreach ($persistenceDrivers as $persistenceDriver) {
-            if ($accessToken && $persistenceDriver instanceof TokenPersistenceDriver) {
+            if (
+                $accessToken
+                    && $persistenceDriver instanceof TokenPersistenceDriver
+            ) {
                 $persistenceDriver->setAccessToken($accessToken);
             }
             $this->userInfo = $persistenceDriver->load();
@@ -45,7 +60,8 @@ final class UserInfo
     /**
      * Gets detected logged in user info
      *
-     * @return ?LoggedInUserInfo
+     * @return ?LoggedInUserInfo Account identity and authentication stage
+     * restored from persistence
      */
     public function getUserInfo(): ?LoggedInUserInfo
     {

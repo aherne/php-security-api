@@ -12,12 +12,16 @@ namespace Lucinda\WebSecurity\PersistenceDrivers;
  */
 abstract class Wrapper
 {
+    /**
+     * Selected persistence mechanism retaining the authentication state
+     */
     protected PersistenceDriver $driver;
 
     /**
      * Gets the configured persistence driver
      *
-     * @return PersistenceDriver Constructed driver on which persistence operations can be performed
+     * @return PersistenceDriver Constructed driver on which persistence
+     * operations can be performed
      */
     public function getDriver(): PersistenceDriver
     {

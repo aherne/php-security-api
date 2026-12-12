@@ -20,7 +20,9 @@ final class SecurityTest extends PacketTestCase
         $packet = new Security(ResultStatus::LOGIN_FAILED);
         $packet->setStatus(ResultStatus::IDENTITY_VERIFIED);
 
-        return (new Arrays([$packet->getStatus()]))->assertIdentical([ResultStatus::IDENTITY_VERIFIED]);
+        return (new Arrays(
+            [$packet->getStatus()]
+        ))->assertIdentical([ResultStatus::IDENTITY_VERIFIED]);
     }
 
     public function getStatus()

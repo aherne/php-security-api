@@ -2,21 +2,31 @@
 
 namespace Lucinda\WebSecurity\Configuration\Authentication\Oauth2;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 
 /**
- * Encapsulates parsing of the security > authentication > oauth2 > driver XML tag
+ * Encapsulates parsing of the security > authentication > oauth2 > driver XML
+ * tag
  */
 final class Driver
 {
+    /**
+     * Name identifying the selected entry
+     */
     private string $name;
+    /**
+     * Route receiving the OAuth2 login callback for this provider
+     */
     private string $pageLogin;
-    
+
     /**
      * Sets up object state from the driver XML tag
      *
      * @param \SimpleXMLElement $xml The driver XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -33,7 +43,9 @@ final class Driver
     private function setName(\SimpleXMLElement $xml): void
     {
         if (empty($xml["name"])) {
-            throw new ConfigurationException("Attribute 'name' must be set for tag 'driver'");
+            throw new ConfigurationException(
+                "Attribute 'name' must be set for tag 'driver'"
+            );
         }
         $this->name = (string) $xml["name"];
     }
@@ -41,7 +53,7 @@ final class Driver
     /**
      * Gets the name used to select the injected OAuth2 provider
      *
-     * @return string
+     * @return string Name identifying the selected entry
      */
     public function getName(): string
     {
@@ -49,7 +61,8 @@ final class Driver
     }
 
     /**
-     * Detects the OAuth2 login and callback route based on 'login' tag attribute
+     * Detects the OAuth2 login and callback route based on 'login' tag
+     * attribute
      *
      * @param \SimpleXMLElement $xml The driver XML tag
      * @throws ConfigurationException If the attribute is missing or empty
@@ -57,7 +70,9 @@ final class Driver
     private function setPageLogin(\SimpleXMLElement $xml): void
     {
         if (empty($xml["login"])) {
-            throw new ConfigurationException("Attribute 'login' must be set for tag 'oauth2'");
+            throw new ConfigurationException(
+                "Attribute 'login' must be set for tag 'oauth2'"
+            );
         }
         $this->pageLogin = (string) $xml["login"];
     }
@@ -65,7 +80,8 @@ final class Driver
     /**
      * Gets the OAuth2 login and callback route
      *
-     * @return ?string
+     * @return ?string Route receiving the OAuth2 login callback for this
+     * provider
      */
     public function getPageLogin(): ?string
     {

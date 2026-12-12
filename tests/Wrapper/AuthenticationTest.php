@@ -6,9 +6,10 @@ use Lucinda\UnitTest\Validator\Arrays;
 use Lucinda\WebSecurity\Detectors\CsrfToken;
 use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\Wrapper\Authentication;
-use Test\Lucinda\WebSecurity\mocks\Authentication\FormLoginDAO;
-use Test\Lucinda\WebSecurity\mocks\Authentication\FormLoginThrottler;
-use Test\Lucinda\WebSecurity\mocks\PersistenceDriver;
+use Test\Lucinda\WebSecurity\Support\Mocks\Authentication\FormLoginDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authentication\FormLoginThrottler;
+use Test\Lucinda\WebSecurity\Support\Mocks\PersistenceDriver;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class AuthenticationTest
@@ -19,13 +20,21 @@ final class AuthenticationTest
         FormLoginThrottler::reset();
         $configuration = Fixture::configuration();
         $request = Fixture::request("login", "POST");
-        $csrf = new CsrfToken($configuration->getCsrf(), $request->getIpAddress());
+        $csrf = new CsrfToken(
+            $configuration->getCsrf(),
+            $request->getIpAddress()
+        );
         $request->setParameters([
             "username" => "person@example.com",
             "password" => "correct-password",
             "csrf" => $csrf->generate("guest")
         ]);
-        $authentication = new Authentication($configuration, $request, $csrf, [new PersistenceDriver()]);
+        $authentication = new Authentication(
+            $configuration,
+            $request,
+            $csrf,
+            [new PersistenceDriver()]
+        );
         $authentication->run();
 
         return $authentication;
@@ -35,7 +44,9 @@ final class AuthenticationTest
     {
         $userInfo = $this->executeLogin()->getLoggedInUserInfo();
 
-        return (new Arrays([$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]))
+        return (new Arrays(
+            [$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]
+        ))
             ->assertIdentical([7, AuthenticationStage::AUTHENTICATED]);
     }
 
@@ -43,7 +54,9 @@ final class AuthenticationTest
     {
         $userInfo = $this->executeLogin()->getLoggedInUserInfo();
 
-        return (new Arrays([$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]))
+        return (new Arrays(
+            [$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]
+        ))
             ->assertIdentical([7, AuthenticationStage::AUTHENTICATED]);
     }
 }

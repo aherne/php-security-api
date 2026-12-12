@@ -22,7 +22,8 @@ enum ResultStatus: int
      */
     case UNAUTHORIZED = 7;
     /**
-     * An authenticated user does not satisfy the requested resource's access requirements
+     * An authenticated user does not satisfy the requested resource's access
+     * requirements
      */
     case FORBIDDEN = 8;
     /**

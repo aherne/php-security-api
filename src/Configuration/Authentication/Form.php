@@ -2,7 +2,9 @@
 
 namespace Lucinda\WebSecurity\Configuration\Authentication;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\DAO\FormLogin;
 use Lucinda\WebSecurity\DAO\Throttler\FormLogin as FormLoginThrottler;
 
@@ -15,20 +17,45 @@ final class Form extends Generic
     public const DEFAULT_PARAMETER_PASSWORD = "password";
     public const DEFAULT_PARAMETER_REMEMBER_ME = "remember_me";
     public const DEFAULT_PARAMETER_CSRF = "csrf";
+    /**
+     * Persistence contract used to read or update this security state
+     */
     private string $dao;
+    /**
+     * Failure-window policy rejecting repeated authentication attempts
+     */
     private string $throttler;
+    /**
+     * Request parameter carrying the submitted account name
+     */
     private string $parameterUsername;
+    /**
+     * Request parameter carrying the submitted password
+     */
     private string $parameterPassword;
+    /**
+     * Request parameter indicating persistent-login consent
+     */
     private string $parameterRememberMe;
+    /**
+     * Validated route that supplies this authentication action
+     */
     private string $pageSource;
+    /**
+     * Callback route selected while the failure window blocks access
+     */
     private string $targetThrottled;
+    /**
+     * Request parameter carrying the CSRF proof
+     */
     private string $parameterCsrf;
 
     /**
      * Sets up object state from the form XML tag
      *
      * @param \SimpleXMLElement $xml The form XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -48,16 +75,21 @@ final class Form extends Generic
      * Detects DAO\FormLogin class based on 'dao' tag attribute
      *
      * @param \SimpleXMLElement $xml The form XML tag
-     * @throws ConfigurationException If missing or the class does not implement FormLogin
+     * @throws ConfigurationException If missing or the class does not implement
+     * FormLogin
      */
     private function setDAO(\SimpleXMLElement $xml): void
     {
         $daoClass = (string) $xml["dao"];
         if (empty($daoClass)) {
-            throw new ConfigurationException("Attribute 'dao' must be set for tag 'form'");
+            throw new ConfigurationException(
+                "Attribute 'dao' must be set for tag 'form'"
+            );
         }
         if (!is_subclass_of($daoClass, FormLogin::class)) {
-            throw new ConfigurationException("DAO must be instance of ".FormLogin::class);
+            throw new ConfigurationException(
+                "DAO must be instance of " . FormLogin::class
+            );
         }
         $this->dao = $daoClass;
     }
@@ -65,7 +97,8 @@ final class Form extends Generic
     /**
      * Gets detected DAO\FormLogin class name
      *
-     * @return class-string<FormLogin>
+     * @return class-string<FormLogin> Persistence contract used to read or
+     * update this security state
      */
     public function getDAO(): string
     {
@@ -76,16 +109,21 @@ final class Form extends Generic
      * Detects DAO\Throttler\FormLogin class based on 'throttler' tag attribute
      *
      * @param \SimpleXMLElement $xml The form XML tag
-     * @throws ConfigurationException If missing or the class does not implement FormLoginThrottler
+     * @throws ConfigurationException If missing or the class does not implement
+     * FormLoginThrottler
      */
     private function setThrottler(\SimpleXMLElement $xml): void
     {
         $daoClass = (string) $xml["throttler"];
         if (empty($daoClass)) {
-            throw new ConfigurationException("Attribute 'throttler' must be set for tag 'form'");
+            throw new ConfigurationException(
+                "Attribute 'throttler' must be set for tag 'form'"
+            );
         }
         if (!is_subclass_of($daoClass, FormLoginThrottler::class)) {
-            throw new ConfigurationException("Throttler DAO must be instance of ".FormLoginThrottler::class);
+            throw new ConfigurationException(
+                "Throttler DAO must be instance of " . FormLoginThrottler::class
+            );
         }
         $this->throttler = $daoClass;
     }
@@ -93,7 +131,8 @@ final class Form extends Generic
     /**
      * Gets detected DAO\Throttler\FormLogin class name
      *
-     * @return class-string<FormLoginThrottler>
+     * @return class-string<FormLoginThrottler> Failure-window policy rejecting
+     * repeated authentication attempts
      */
     public function getThrottler(): string
     {
@@ -109,7 +148,9 @@ final class Form extends Generic
     private function setPageSource(\SimpleXMLElement $xml): void
     {
         if (empty($xml["page"])) {
-            throw new ConfigurationException("Attribute 'page' must be set for tag 'form'");
+            throw new ConfigurationException(
+                "Attribute 'page' must be set for tag 'form'"
+            );
         }
         $this->pageSource = (string) $xml["page"];
     }
@@ -117,7 +158,7 @@ final class Form extends Generic
     /**
      * Gets page source route
      *
-     * @return string
+     * @return string Validated route that supplies this authentication action
      */
     public function getPageSource(): string
     {
@@ -133,7 +174,9 @@ final class Form extends Generic
     private function setTargetThrottled(\SimpleXMLElement $xml): void
     {
         if (empty($xml["target_throttled"])) {
-            throw new ConfigurationException("Attribute 'target_throttled' must be set for tag 'form'");
+            throw new ConfigurationException(
+                "Attribute 'target_throttled' must be set for tag 'form'"
+            );
         }
         $this->targetThrottled = (string) $xml["target_throttled"];
     }
@@ -141,7 +184,8 @@ final class Form extends Generic
     /**
      * Gets target throttled route
      *
-     * @return string
+     * @return string Callback route selected while the failure window blocks
+     * access
      */
     public function getTargetThrottled(): string
     {
@@ -149,7 +193,8 @@ final class Form extends Generic
     }
 
     /**
-     * Detects the POST parameter holding the username based on 'parameter_username' tag attribute
+     * Detects the POST parameter holding the username based on
+     * 'parameter_username' tag attribute
      *
      * Uses DEFAULT_PARAMETER_USERNAME when the attribute is missing or empty.
      *
@@ -157,13 +202,15 @@ final class Form extends Generic
      */
     private function setParameterUsername(\SimpleXMLElement $xml): void
     {
-        $this->parameterUsername = !empty($xml["parameter_username"])?(string) $xml["parameter_username"]:self::DEFAULT_PARAMETER_USERNAME;
+        $this->parameterUsername = !empty(
+            $xml["parameter_username"]
+        ) ? (string) $xml["parameter_username"] : self::DEFAULT_PARAMETER_USERNAME;
     }
 
     /**
      * Gets the POST parameter name holding the username
      *
-     * @return string
+     * @return string Request parameter carrying the submitted account name
      */
     public function getParameterUsername(): string
     {
@@ -171,7 +218,8 @@ final class Form extends Generic
     }
 
     /**
-     * Detects the POST parameter holding the password based on 'parameter_password' tag attribute
+     * Detects the POST parameter holding the password based on
+     * 'parameter_password' tag attribute
      *
      * Uses DEFAULT_PARAMETER_PASSWORD when the attribute is missing or empty.
      *
@@ -179,13 +227,15 @@ final class Form extends Generic
      */
     private function setParameterPassword(\SimpleXMLElement $xml): void
     {
-        $this->parameterPassword = !empty($xml["parameter_password"])?(string) $xml["parameter_password"]:self::DEFAULT_PARAMETER_PASSWORD;
+        $this->parameterPassword = !empty(
+            $xml["parameter_password"]
+        ) ? (string) $xml["parameter_password"] : self::DEFAULT_PARAMETER_PASSWORD;
     }
 
     /**
      * Gets the POST parameter name holding the password
      *
-     * @return string
+     * @return string Request parameter carrying the submitted password
      */
     public function getParameterPassword(): string
     {
@@ -193,21 +243,25 @@ final class Form extends Generic
     }
 
     /**
-     * Detects the POST parameter holding the remember-me flag based on 'parameter_remember_me' tag attribute
+     * Detects the POST parameter holding the remember-me flag based on
+     * 'parameter_remember_me' tag attribute
      *
-     * Uses DEFAULT_PARAMETER_REMEMBER_ME when the attribute is missing or empty.
+     * Uses DEFAULT_PARAMETER_REMEMBER_ME when the attribute is missing or
+     * empty.
      *
      * @param \SimpleXMLElement $xml The form XML tag
      */
     private function setParameterRememberMe(\SimpleXMLElement $xml): void
     {
-        $this->parameterRememberMe = !empty($xml["parameter_remember_me"])?(string) $xml["parameter_remember_me"]:self::DEFAULT_PARAMETER_REMEMBER_ME;
+        $this->parameterRememberMe = !empty(
+            $xml["parameter_remember_me"]
+        ) ? (string) $xml["parameter_remember_me"] : self::DEFAULT_PARAMETER_REMEMBER_ME;
     }
 
     /**
      * Gets the POST parameter name holding the remember-me flag
      *
-     * @return string
+     * @return string Request parameter indicating persistent-login consent
      */
     public function getParameterRememberMe(): string
     {
@@ -215,7 +269,8 @@ final class Form extends Generic
     }
 
     /**
-     * Detects the POST parameter holding the CSRF challenge based on 'csrf' tag attribute
+     * Detects the POST parameter holding the CSRF challenge based on 'csrf' tag
+     * attribute
      *
      * Uses DEFAULT_PARAMETER_CSRF when the attribute is missing or empty.
      *
@@ -223,13 +278,15 @@ final class Form extends Generic
      */
     private function setParameterCsrf(\SimpleXMLElement $xml): void
     {
-        $this->parameterCsrf = !empty($xml["csrf"])?(string) $xml["csrf"]:self::DEFAULT_PARAMETER_CSRF;
+        $this->parameterCsrf = !empty(
+            $xml["csrf"]
+        ) ? (string) $xml["csrf"] : self::DEFAULT_PARAMETER_CSRF;
     }
 
     /**
      * Gets the POST parameter name holding the CSRF challenge
      *
-     * @return string
+     * @return string Request parameter carrying the CSRF proof
      */
     public function getParameterCsrf(): string
     {

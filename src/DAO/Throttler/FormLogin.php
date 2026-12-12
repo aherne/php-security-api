@@ -13,19 +13,22 @@ namespace Lucinda\WebSecurity\DAO\Throttler;
 interface FormLogin
 {
     /**
-     * Records a rejected credential attempt for the supplied username and client IP
+     * Records a rejected credential attempt for the supplied username and
+     * client IP
      *
-     * @param string $userName Submitted username, which may not identify an existing account
+     * @param string $userName Submitted username, which may not identify an
+     * existing account
      * @param string $ipAddress Client IP address
      */
-    function penalize(string $userName, string $ipAddress): void;
+    public function penalize(string $userName, string $ipAddress): void;
 
     /**
      * Checks whether the current throttling policy blocks this login attempt
      *
      * @param string $userName Submitted username
      * @param string $ipAddress Client IP address
-     * @return bool True when login is blocked; false when the attempt may proceed
+     * @return bool True when login is blocked; false when the attempt may
+     * proceed
      */
-    function isThrottled(string $userName, string $ipAddress): bool;
+    public function isThrottled(string $userName, string $ipAddress): bool;
 }

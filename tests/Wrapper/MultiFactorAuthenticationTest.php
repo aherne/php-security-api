@@ -7,8 +7,9 @@ use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
 use Lucinda\WebSecurity\Wrapper\MultiFactorAuthentication;
 use Lucinda\WebSecurity\Security\MultiFactorAuthentication\ResultStatus;
-use Test\Lucinda\WebSecurity\mocks\Authentication\MultiFactorAuthenticationDAO;
-use Test\Lucinda\WebSecurity\mocks\PersistenceDriver;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authentication\MultiFactorAuthenticationDAO;
+use Test\Lucinda\WebSecurity\Support\Mocks\PersistenceDriver;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class MultiFactorAuthenticationTest
@@ -16,7 +17,12 @@ final class MultiFactorAuthenticationTest
     private function execute(): MultiFactorAuthentication
     {
         MultiFactorAuthenticationDAO::$required = false;
-        $pending = new LoggedInUserInfo(7, AuthenticationStage::PENDING_MFA, false, time() + 120);
+        $pending = new LoggedInUserInfo(
+            7,
+            AuthenticationStage::PENDING_MFA,
+            false,
+            time() + 120
+        );
         $wrapper = new MultiFactorAuthentication(
             Fixture::configuration(true),
             Fixture::request("home"),
@@ -35,7 +41,12 @@ final class MultiFactorAuthenticationTest
 
         MultiFactorAuthenticationDAO::$required = true;
         $driver = new PersistenceDriver();
-        $expired = new LoggedInUserInfo(7, AuthenticationStage::PENDING_MFA, false, time() - 1);
+        $expired = new LoggedInUserInfo(
+            7,
+            AuthenticationStage::PENDING_MFA,
+            false,
+            time() - 1
+        );
         $wrapper = new MultiFactorAuthentication(
             Fixture::configuration(true),
             Fixture::request("home"),
@@ -45,9 +56,20 @@ final class MultiFactorAuthenticationTest
         $expiredOutcome = $wrapper->run();
 
         return [
-            (new Arrays([$promotedUserInfo->getAuthenticatedStage(), $promotedUserInfo->getStageValidUntil()]))
+            (new Arrays(
+                [
+                    $promotedUserInfo->getAuthenticatedStage(),
+                    $promotedUserInfo->getStageValidUntil()
+                ]
+            ))
                 ->assertIdentical([AuthenticationStage::AUTHENTICATED, null]),
-            (new Arrays([$expiredOutcome->getStatus(), $wrapper->getLoggedInUserInfo(), $driver->clears]))
+            (new Arrays(
+                [
+                    $expiredOutcome->getStatus(),
+                    $wrapper->getLoggedInUserInfo(),
+                    $driver->clears
+                ]
+            ))
                 ->assertIdentical([ResultStatus::EXPIRED, null, 1])
         ];
     }
@@ -56,7 +78,9 @@ final class MultiFactorAuthenticationTest
     {
         $userInfo = $this->execute()->getLoggedInUserInfo();
 
-        return (new Arrays([$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]))
+        return (new Arrays(
+            [$userInfo->getUserID(), $userInfo->getAuthenticatedStage()]
+        ))
             ->assertIdentical([7, AuthenticationStage::AUTHENTICATED]);
     }
 }

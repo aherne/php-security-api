@@ -2,6 +2,8 @@
 
 namespace Lucinda\WebSecurity\Token;
 
+use Lucinda\WebSecurity\Exceptions\Token\EncodingException;
+
 /**
  * Protects token plaintext with AES-256-GCM authenticated encryption
  *
@@ -41,7 +43,8 @@ final class Encryption
      *
      * Hashing produces the key bytes; it does not generate a random secret.
      *
-     * @param string $salt Shared encryption secret used by both encrypting and decrypting instances
+     * @param string $salt Shared encryption secret used by both encrypting and
+     * decrypting instances
      */
     public function __construct(string $salt)
     {
@@ -55,16 +58,23 @@ final class Encryption
      * The returned envelope uses ordinary Base64 components, not URL-safe
      * Base64. No token-specific metadata or expiration is added by this helper.
      *
-     * @param string $data Plaintext bytes to encrypt; JSON encoding is the caller's responsibility
-     * @return string Version, Base64 IV, Base64 tag, and Base64 ciphertext separated by periods
-     * @throws EncodingException If the IV cannot be generated or OpenSSL cannot encrypt the plaintext
+     * @param string $data Plaintext bytes to encrypt; JSON encoding is the
+     * caller's responsibility
+     * @return string Version, Base64 IV, Base64 tag, and Base64 ciphertext
+     * separated by periods
+     * @throws EncodingException If the IV cannot be generated or OpenSSL cannot
+     * encrypt the plaintext
      */
     public function encrypt(string $data): string
     {
         try {
             $iv = random_bytes(openssl_cipher_iv_length(self::CYPHER_METHOD));
         } catch (\Throwable $exception) {
-            throw new EncodingException("Encryption initialization failed!", 0, $exception);
+            throw new EncodingException(
+                "Encryption initialization failed!",
+                0,
+                $exception
+            );
         }
 
         $ciphertext = openssl_encrypt(
@@ -91,14 +101,17 @@ final class Encryption
     }
 
     /**
-     * Validates the encrypted envelope and authenticates it before returning plaintext
+     * Validates the encrypted envelope and authenticates it before returning
+     * plaintext
      *
-     * Requires the expected version, valid Base64 components, and the configured
-     * IV and tag lengths. Does not decode JSON or validate token metadata.
+     * Requires the expected version, valid Base64 components, and the
+     * configured IV and tag lengths. Does not decode JSON or validate token
+     * metadata.
      *
      * @param string $data Versioned encrypted envelope produced by encrypt()
      * @return string Authenticated plaintext bytes
-     * @throws EncodingException If envelope decoding or authenticated decryption fails
+     * @throws EncodingException If envelope decoding or authenticated
+     * decryption fails
      */
     public function decrypt(string $data): string
     {

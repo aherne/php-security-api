@@ -10,7 +10,8 @@ use Lucinda\WebSecurity\Request;
  * Shares callback construction and packet composition for MFA implementations
  *
  * Concrete implementations supply the request, local user ID, and computed
- * outcome. Packet composition does not perform redirects or persist login state.
+ * outcome. Packet composition does not perform redirects or persist login
+ * state.
  *
  * @internal
  * @see \Lucinda\WebSecurity\Packets\MultiFactor
@@ -18,8 +19,18 @@ use Lucinda\WebSecurity\Request;
  */
 abstract class Generic
 {
+    /**
+     * Current request supplying input values and caller context
+     */
     protected Request $request;
+    /**
+     * Local account identifier used by this security stage
+     */
     protected int|string $userID;
+    /**
+     * Decision packet produced by this security stage, or null when no stage
+     * applies
+     */
     protected MultiFactorPacket|ThrottlingPacket|null $outcome = null;
 
     /**
@@ -30,18 +41,22 @@ abstract class Generic
      */
     protected function getCallback(string $route): string
     {
-        return $this->request->getContextPath()."/".$route;
+        return $this->request->getContextPath() . "/" . $route;
     }
 
     /**
      * Composes an MFA outcome with the current user ID and callback
      *
      * @param ResultStatus $status MFA workflow decision
-     * @param string $route Configured destination relative to the application context
-     * @return MultiFactorPacket MFA packet containing the status, user ID, and context-prefixed callback
+     * @param string $route Configured destination relative to the application
+     * context
+     * @return MultiFactorPacket MFA packet containing the status, user ID, and
+     * context-prefixed callback
      */
-    protected function compose(ResultStatus $status, string $route): MultiFactorPacket
-    {
+    protected function compose(
+        ResultStatus $status,
+        string $route
+    ): MultiFactorPacket {
         $packet = new MultiFactorPacket();
         $packet->setUserID($this->userID);
         $packet->setStatus($status);
@@ -52,8 +67,10 @@ abstract class Generic
     /**
      * Composes a throttling outcome for the current MFA user
      *
-     * @param string $route Configured throttling route relative to the application context
-     * @return ThrottlingPacket THROTTLED packet containing the user ID and context-prefixed callback
+     * @param string $route Configured throttling route relative to the
+     * application context
+     * @return ThrottlingPacket THROTTLED packet containing the user ID and
+     * context-prefixed callback
      */
     protected function composeThrottling(string $route): ThrottlingPacket
     {
@@ -66,7 +83,8 @@ abstract class Generic
     /**
      * Gets the outcome computed by the concrete MFA implementation
      *
-     * @return MultiFactorPacket|ThrottlingPacket|null Computed outcome, or null when none was assigned
+     * @return MultiFactorPacket | ThrottlingPacket | null Computed outcome, or
+     * null when none was assigned
      */
     public function getOutcome(): MultiFactorPacket|ThrottlingPacket|null
     {

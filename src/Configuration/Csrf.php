@@ -2,13 +2,21 @@
 
 namespace Lucinda\WebSecurity\Configuration;
 
+use Lucinda\WebSecurity\Exceptions\Configuration\Exception;
+
 /**
  * Encapsulates parsing of the security > csrf XML tag
  */
 final class Csrf
 {
-    public const DEFAULT_EXPIRATION_TIME = 10*60;
+    public const DEFAULT_EXPIRATION_TIME = 10 * 60;
+    /**
+     * Secret used to authenticate or encrypt the security token
+     */
     private string $secret;
+    /**
+     * Configured validity duration in seconds
+     */
     private int $expiration;
 
     /**
@@ -37,7 +45,9 @@ final class Csrf
     private function setSecret(\SimpleXMLElement $xml): void
     {
         if (empty($xml["secret"])) {
-            throw new Exception("Attribute 'secret' must be set for tag 'csrf'");
+            throw new Exception(
+                "Attribute 'secret' must be set for tag 'csrf'"
+            );
         }
         $this->secret = (string) $xml["secret"];
     }
@@ -45,7 +55,7 @@ final class Csrf
     /**
      * Gets the CSRF token encryption secret
      *
-     * @return string
+     * @return string Secret used to authenticate or encrypt the security token
      */
     public function getSecret(): string
     {
@@ -53,7 +63,8 @@ final class Csrf
     }
 
     /**
-     * Detects CSRF token lifetime in seconds based on 'expiration' tag attribute
+     * Detects CSRF token lifetime in seconds based on 'expiration' tag
+     * attribute
      *
      * Uses DEFAULT_EXPIRATION_TIME when the attribute is absent.
      *
@@ -66,14 +77,18 @@ final class Csrf
             $this->expiration = self::DEFAULT_EXPIRATION_TIME;
         } else {
             $validator = new FieldValidator();
-            $this->expiration = $validator->getValidInteger($xml, "expiration", 1);
+            $this->expiration = $validator->getValidInteger(
+                $xml,
+                "expiration",
+                1
+            );
         }
     }
 
     /**
      * Gets CSRF token lifetime in seconds
      *
-     * @return int
+     * @return int Configured validity duration in seconds
      */
     public function getExpirationTime(): int
     {

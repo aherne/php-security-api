@@ -2,7 +2,7 @@
 
 namespace Lucinda\WebSecurity\Configuration\Persistence;
 
-use Lucinda\WebSecurity\Configuration\Exception;
+use Lucinda\WebSecurity\Exceptions\Configuration\Exception;
 
 /**
  * Parses authentication settings from security > persistence > session
@@ -28,16 +28,31 @@ final class Session extends AbstractPersistence
      * Parses the authentication entry and optional idle timeout
      *
      * @param \SimpleXMLElement $xml Session persistence XML element
-     * @throws Exception If lifetime is invalid or a session-management attribute is present
+     * @throws Exception If lifetime is invalid or a session-management
+     * attribute is present
      */
     public function __construct(\SimpleXMLElement $xml)
     {
-        foreach (["is_http_only", "is_https_only", "same_site", "handler"] as $attribute) {
+        foreach (
+            [
+                "is_http_only",
+                "is_https_only",
+                "same_site",
+                "handler"
+            ] as $attribute
+        ) {
             if (isset($xml[$attribute])) {
-                throw new Exception("Session attribute ".$attribute." must be configured by the session owner, outside security XML");
+                throw new Exception(
+                    "Session attribute " . $attribute . " must be configured" .
+                        " by the session " .
+                        "owner, outside " .
+                        "security XML"
+                );
             }
         }
-        $this->parameterName = !empty($xml["parameter_name"]) ? (string) $xml["parameter_name"] : self::DEFAULT_PARAMETER_NAME;
+        $this->parameterName = !empty(
+            $xml["parameter_name"]
+        ) ? (string) $xml["parameter_name"] : self::DEFAULT_PARAMETER_NAME;
         $this->setExpirationTime($xml);
     }
 

@@ -4,8 +4,9 @@ namespace Test\Lucinda\WebSecurity\Configuration\Authentication;
 
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Authentication\Form;
-use Test\Lucinda\WebSecurity\mocks\Authentication\FormLoginDAO;
-use Test\Lucinda\WebSecurity\mocks\Authentication\FormLoginThrottler;
+use Test\Lucinda\WebSecurity\Support\Mocks\Authentication\FormLoginDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authentication\FormLoginThrottler;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class FormTest

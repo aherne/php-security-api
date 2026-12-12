@@ -16,16 +16,22 @@ final class SynchronizerTokenTest
 
     public function getSecret()
     {
-        return (new Strings($this->configuration()->getSecret()))->assertEquals("secret");
+        return (new Strings(
+            $this->configuration()->getSecret()
+        ))->assertEquals("secret");
     }
 
     public function getRegenerationTime()
     {
-        return (new Integers($this->configuration()->getRegenerationTime()))->assertEquals(90);
+        return (new Integers(
+            $this->configuration()->getRegenerationTime()
+        ))->assertEquals(90);
     }
 
     public function getExpirationTime()
     {
-        return (new Integers($this->configuration()->getExpirationTime()))->assertEquals(3600);
+        return (new Integers(
+            $this->configuration()->getExpirationTime()
+        ))->assertEquals(3600);
     }
 }

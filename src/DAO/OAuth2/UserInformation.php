@@ -19,7 +19,8 @@ interface UserInformation
     /**
      * Gets the user identifier assigned by the OAuth2 provider
      *
-     * @return int|string Remote user ID, scoped to its provider rather than the local database
+     * @return int | string Remote user ID, scoped to its provider rather than
+     * the local database
      */
     public function getId(): int|string;
 

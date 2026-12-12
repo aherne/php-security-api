@@ -2,7 +2,7 @@
 
 namespace Lucinda\WebSecurity\Security\MultiFactorAuthentication\Totp;
 
-use Lucinda\WebSecurity\RandomGenerationException;
+use Lucinda\WebSecurity\Exceptions\RandomGenerationException;
 
 /**
  * Provides local TOTP secret generation, provisioning URIs, and code matching
@@ -42,7 +42,9 @@ final class GoogleAuthenticator
             $bytes = random_bytes($length);
         } catch (\Random\RandomException | \ValueError $error) {
             throw new RandomGenerationException(
-                'Cannot generate security state', 0, $error
+                'Cannot generate security state',
+                0,
+                $error
             );
         }
         $bits = "";
@@ -83,8 +85,8 @@ final class GoogleAuthenticator
         int $period,
         int $digits
     ): string {
-        $label = rawurlencode($issuer).":".rawurlencode($accountName);
-        return "otpauth://totp/".$label."?" . http_build_query(
+        $label = rawurlencode($issuer) . ":" . rawurlencode($accountName);
+        return "otpauth://totp/" . $label . "?" . http_build_query(
             [
                 "secret" => $secret,
                 "issuer" => $issuer,
@@ -116,16 +118,26 @@ final class GoogleAuthenticator
      * format or no match
      * @throws \DivisionByZeroError If the supplied period is zero
      */
-    public function verify(string $secret, string $code, int $period, int $digits, int $window): ?int
-    {
-        if (!preg_match('/^\d{'.$digits.'}$/', $code)) {
+    public function verify(
+        string $secret,
+        string $code,
+        int $period,
+        int $digits,
+        int $window
+    ): ?int {
+        if (!preg_match('/^\d{' . $digits . '}$/', $code)) {
             return null;
         }
 
         $counter = intdiv(time(), $period);
         for ($i = -$window; $i <= $window; $i++) {
             $candidateCounter = $counter + $i;
-            if (hash_equals($this->generateCode($secret, $candidateCounter, $digits), $code)) {
+            if (
+                hash_equals(
+                    $this->generateCode($secret, $candidateCounter, $digits),
+                    $code
+                )
+            ) {
                 return $candidateCounter;
             }
         }
@@ -141,8 +153,11 @@ final class GoogleAuthenticator
      * @return string Decimal verification code left-padded with zeroes to the
      * requested width
      */
-    private function generateCode(string $secret, int $counter, int $digits): string
-    {
+    private function generateCode(
+        string $secret,
+        int $counter,
+        int $digits
+    ): string {
         $key = $this->decodeBase32($secret);
         $time = pack("N*", 0, $counter);
         $hash = hash_hmac("sha1", $time, $key, true);
@@ -153,7 +168,12 @@ final class GoogleAuthenticator
             ((ord($hash[$offset + 2]) & 0xFF) << 8) |
             (ord($hash[$offset + 3]) & 0xFF)
         );
-        return str_pad((string) ($value % (10 ** $digits)), $digits, "0", STR_PAD_LEFT);
+        return str_pad(
+            (string) ($value % (10 ** $digits)),
+            $digits,
+            "0",
+            STR_PAD_LEFT
+        );
     }
 
     /**

@@ -9,7 +9,9 @@ final class EncryptionTest
 {
     public function encrypt()
     {
-        $encrypted = (new Encryption("shared-secret"))->encrypt("sensitive payload");
+        $encrypted = (new Encryption(
+            "shared-secret"
+        ))->encrypt("sensitive payload");
 
         return (new Strings($encrypted))->assertNotEquals("sensitive payload");
     }

@@ -19,33 +19,45 @@ final class RememberMeTest
 
     public function getParameterName()
     {
-        return (new Strings($this->configuration()->getParameterName()))->assertEquals("remembered_user");
+        return (new Strings(
+            $this->configuration()->getParameterName()
+        ))->assertEquals("remembered_user");
     }
 
     public function getSecret()
     {
-        return (new Strings($this->configuration()->getSecret()))->assertEquals("secret");
+        return (new Strings(
+            $this->configuration()->getSecret()
+        ))->assertEquals("secret");
     }
 
     public function getIsHttpOnly()
     {
-        return (new Booleans($this->configuration()->getIsHttpOnly()))->assertTrue();
+        return (new Booleans(
+            $this->configuration()->getIsHttpOnly()
+        ))->assertTrue();
     }
 
     public function getIsHttpsOnly()
     {
-        return (new Booleans($this->configuration()->getIsHttpsOnly()))->assertFalse();
+        return (new Booleans(
+            $this->configuration()->getIsHttpsOnly()
+        ))->assertFalse();
     }
 
     public function getSameSite()
     {
         $actual = $this->configuration()->getSameSite();
 
-        return (new Arrays([$actual]))->assertIdentical([CookieSameSiteOptions::LAX]);
+        return (new Arrays(
+            [$actual]
+        ))->assertIdentical([CookieSameSiteOptions::LAX]);
     }
 
     public function getExpirationTime()
     {
-        return (new Integers($this->configuration()->getExpirationTime()))->assertEquals(86400);
+        return (new Integers(
+            $this->configuration()->getExpirationTime()
+        ))->assertEquals(86400);
     }
 }

@@ -12,12 +12,12 @@ namespace Lucinda\WebSecurity\DAO;
  */
 interface Logout
 {
-
     /**
      * Performs the application's database logout operation for the user
      *
      * @param int|string $userID Non-empty local user ID
-     * @return bool True when the operation succeeds; false when logout is rejected
+     * @return bool True when the operation succeeds; false when logout is
+     * rejected
      */
     public function logout(int|string $userID): bool;
 }

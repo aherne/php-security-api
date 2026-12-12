@@ -2,14 +2,22 @@
 
 namespace Lucinda\WebSecurity\Configuration\Authentication;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 
 /**
  * Encapsulates common parsing of security > authentication XML tag children
  */
 abstract class Generic
 {
+    /**
+     * Callback route selected after successful authentication
+     */
     protected string $targetSuccess;
+    /**
+     * Callback route selected after rejected authentication
+     */
     protected string $targetFailure;
 
     /**
@@ -21,7 +29,10 @@ abstract class Generic
     protected function setTargetSuccess(\SimpleXMLElement $xml): void
     {
         if (empty($xml["target_success"])) {
-            throw new ConfigurationException("Attribute 'target_success' is mandatory for 'authentication' sub-tags");
+            throw new ConfigurationException(
+                "Attribute 'target_success' is mandatory for " .
+                    "'authentication' sub-tags"
+            );
         }
         $this->targetSuccess = (string) $xml["target_success"];
     }
@@ -29,7 +40,7 @@ abstract class Generic
     /**
      * Gets target success route
      *
-     * @return string
+     * @return string Callback route selected after successful authentication
      */
     public function getTargetSuccess(): string
     {
@@ -45,7 +56,10 @@ abstract class Generic
     protected function setTargetFailure(\SimpleXMLElement $xml): void
     {
         if (empty($xml["target_failure"])) {
-            throw new ConfigurationException("Attribute 'target_failure' is mandatory for 'authentication' sub-tags");
+            throw new ConfigurationException(
+                "Attribute 'target_failure' is mandatory for " .
+                    "'authentication' sub-tags"
+            );
         }
         $this->targetFailure = (string) $xml["target_failure"];
     }
@@ -53,7 +67,7 @@ abstract class Generic
     /**
      * Gets target failure route
      *
-     * @return string
+     * @return string Callback route selected after rejected authentication
      */
     public function getTargetFailure(): string
     {

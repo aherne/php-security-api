@@ -4,7 +4,7 @@ namespace Test\Lucinda\WebSecurity\Configuration\Authorization;
 
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Authorization\ByXML;
-use Test\Lucinda\WebSecurity\mocks\Authorization\UserRolesDAO;
+use Test\Lucinda\WebSecurity\Support\Mocks\Authorization\UserRolesDAO;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class ByXMLTest

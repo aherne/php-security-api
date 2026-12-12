@@ -7,7 +7,7 @@ use Lucinda\UnitTest\Validator\Integers;
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Authentication\Oauth2;
 use Lucinda\WebSecurity\Configuration\Authentication\Oauth2\Provisioning;
-use Test\Lucinda\WebSecurity\mocks\OAuth2\ApprovalDAO;
+use Test\Lucinda\WebSecurity\Support\Mocks\OAuth2\ApprovalDAO;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class Oauth2Test
@@ -21,7 +21,9 @@ final class Oauth2Test
     {
         $actual = $this->configuration()->getProvisioning();
 
-        return (new Arrays([$actual]))->assertIdentical([Provisioning::APPROVAL_REQUIRED]);
+        return (new Arrays(
+            [$actual]
+        ))->assertIdentical([Provisioning::APPROVAL_REQUIRED]);
     }
 
     public function getDAO()

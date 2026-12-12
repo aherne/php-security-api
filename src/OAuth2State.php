@@ -26,11 +26,17 @@ interface OAuth2State
      * normalization and may replace an existing identical key.
      *
      * @param string $state Cryptographically random state value to persist
-     * @param string $vendorName Configured OAuth2 provider name to which the state is bound
-     * @param int $validUntil Absolute Unix timestamp in seconds after which the state must be rejected
+     * @param string $vendorName Configured OAuth2 provider name to which the
+     * state is bound
+     * @param int $validUntil Absolute Unix timestamp in seconds after which the
+     * state must be rejected
      * @throws \Throwable If the state cannot be persisted
      */
-    public function save(string $state, string $vendorName, int $validUntil): void;
+    public function save(
+        string $state,
+        string $vendorName,
+        int $validUntil
+    ): void;
 
     /**
      * Atomically validates and consumes state for a provider callback

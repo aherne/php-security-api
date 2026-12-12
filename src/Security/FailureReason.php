@@ -15,11 +15,13 @@ namespace Lucinda\WebSecurity\Security;
 enum FailureReason
 {
     /**
-     * A required form parameter is absent, empty according to PHP empty(), or not a string
+     * A required form parameter is absent, empty according to PHP empty(), or
+     * not a string
      */
     case FORM_PARAMETERS_INVALID;
     /**
-     * The submitted form CSRF token failed validation for the guest login context
+     * The submitted form CSRF token failed validation for the guest login
+     * context
      */
     case FORM_CSRF_REJECTED;
     /**
@@ -27,7 +29,8 @@ enum FailureReason
      */
     case FORM_CREDENTIALS_REJECTED;
     /**
-     * The logout request is not POST or its CSRF parameter is missing, empty, or not a string
+     * The logout request is not POST or its CSRF parameter is missing, empty,
+     * or not a string
      */
     case LOGOUT_PARAMETERS_INVALID;
     /**
@@ -39,7 +42,8 @@ enum FailureReason
      */
     case LOGOUT_REJECTED;
     /**
-     * Callback state is missing, malformed, or rejected by the provider-bound state store
+     * Callback state is missing, malformed, or rejected by the provider-bound
+     * state store
      */
     case OAUTH_INVALID_STATE;
     /**
@@ -51,7 +55,8 @@ enum FailureReason
      */
     case OAUTH_PROVIDER_REJECTED;
     /**
-     * No eligible local account was resolved and provisioning permits existing accounts only
+     * No eligible local account was resolved and provisioning permits existing
+     * accounts only
      */
     case OAUTH_ACCOUNT_UNLISTED;
     /**

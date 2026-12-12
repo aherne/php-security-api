@@ -10,7 +10,7 @@ This page documents only the green framework exception types in the diagram.
 
 ## `Configuration\Exception`
 
-Full name: `Lucinda\WebSecurity\Configuration\Exception`
+Full name: `Lucinda\WebSecurity\Exceptions\Configuration\Exception`
 
 Thrown when configuration cannot define a valid state machine, including:
 
@@ -25,7 +25,7 @@ Treat this as a deployment or programming error. Log the sanitized message and s
 
 ## `PersistenceDrivers\Exception`
 
-Full name: `Lucinda\WebSecurity\PersistenceDrivers\Exception`
+Full name: `Lucinda\WebSecurity\Exceptions\PersistenceDrivers\Exception`
 
 Thrown when authentication persistence cannot be trusted or completed, including:
 
@@ -40,7 +40,7 @@ Treat the request as failed. Do not infer that the user is either authenticated 
 
 ## `PersistenceDrivers\Session\HijackException`
 
-Full name: `Lucinda\WebSecurity\PersistenceDrivers\Session\HijackException`
+Full name: `Lucinda\WebSecurity\Exceptions\PersistenceDrivers\Session\HijackException`
 
 Thrown when authentication state exists in the session but its recorded client IP differs from `Request::getIpAddress()`. The session driver attempts to clear the session before throwing it.
 
@@ -48,7 +48,7 @@ The mismatch is evidence of an invalid security context, not proof of malicious 
 
 ## `Token\EncodingException`
 
-Full name: `Lucinda\WebSecurity\Token\EncodingException`
+Full name: `Lucinda\WebSecurity\Exceptions\Token\EncodingException`
 
 Thrown when no trustworthy token representation can be produced or decoded. Covered failures include:
 
@@ -61,7 +61,7 @@ For an incoming token, reject the credential and do not use any partial data. Fo
 
 ## `Token\ValidationException`
 
-Full name: `Lucinda\WebSecurity\Token\ValidationException`
+Full name: `Lucinda\WebSecurity\Exceptions\Token\ValidationException`
 
 Thrown after token decoding succeeds but its contents are invalid for the current context, including:
 
@@ -75,7 +75,7 @@ Reject the credential and require authentication again. Do not expose structural
 
 ## `Security\Exception`
 
-Full name: `Lucinda\WebSecurity\Security\Exception`
+Full name: `Lucinda\WebSecurity\Exceptions\Security\Exception`
 
 Thrown when the configured workflow lacks a required runtime dependency or receives invalid authentication state. Current cases include:
 
@@ -88,7 +88,7 @@ Treat this as an integration or corrupted-state failure, not as ordinary denied 
 
 ## `Packets\Exception`
 
-Full name: `Lucinda\WebSecurity\Packets\Exception`
+Full name: `Lucinda\WebSecurity\Exceptions\Packets\Exception`
 
 Thrown when `Packets\Throttling` receives an enum case other than authentication `LOGIN_THROTTLED` or MFA `THROTTLED`.
 

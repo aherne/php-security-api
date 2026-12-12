@@ -4,7 +4,9 @@ namespace Lucinda\WebSecurity;
 
 use Lucinda\WebSecurity\Configuration\Authentication;
 use Lucinda\WebSecurity\Configuration\Csrf;
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\Configuration\Persistence;
 use Lucinda\WebSecurity\Configuration\Authorization;
 use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication;
@@ -60,8 +62,10 @@ final class Configuration
      * Child configuration objects validate their required tags, attributes,
      * class contracts, and numeric options as they are constructed.
      *
-     * @param \SimpleXMLElement $xml Complete application XML document containing a `security` child
-     * @throws ConfigurationException If `security` or any mandatory security setting is absent or invalid
+     * @param \SimpleXMLElement $xml Complete application XML document
+     * containing a `security` child
+     * @throws ConfigurationException If `security` or any mandatory security
+     * setting is absent or invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -74,14 +78,17 @@ final class Configuration
         $this->authentication = new Authentication($mainXML);
         $this->authorization = new Authorization($mainXML);
         if (isset($mainXML->multi_factor_authentication)) {
-            $this->multiFactorAuthentication = new MultiFactorAuthentication($mainXML);
+            $this->multiFactorAuthentication = new MultiFactorAuthentication(
+                $mainXML
+            );
         }
     }
 
     /**
      * Gets authenticated-state persistence configuration
      *
-     * @return Persistence Parsed persistence drivers in configured precedence order
+     * @return Persistence Parsed persistence drivers in configured precedence
+     * order
      */
     public function getPersistence(): Persistence
     {
@@ -121,7 +128,8 @@ final class Configuration
     /**
      * Gets optional multi-factor-authentication configuration
      *
-     * @return MultiFactorAuthentication|null Parsed MFA policy, or null when no MFA section was supplied
+     * @return MultiFactorAuthentication | null Parsed MFA policy, or null when
+     * no MFA section was supplied
      */
     public function getMultiFactorAuthentication(): ?MultiFactorAuthentication
     {

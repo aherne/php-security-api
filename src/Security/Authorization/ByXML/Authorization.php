@@ -22,17 +22,26 @@ use Lucinda\WebSecurity\DAO\UserRoles;
  */
 final class Authorization
 {
+    /**
+     * Callback used when an authenticated account is not authorized
+     */
     private string $loggedInFailureCallback;
+    /**
+     * Callback used when a guest is not authorized
+     */
     private string $loggedOutFailureCallback;
 
     /**
      * Stores callbacks for denied access without evaluating a request
      *
-     * @param string $loggedInFailureCallback Failure route for authenticated users
+     * @param string $loggedInFailureCallback Failure route for authenticated
+     * users
      * @param string $loggedOutFailureCallback Failure route for guests
      */
-    public function __construct(string $loggedInFailureCallback, string $loggedOutFailureCallback)
-    {
+    public function __construct(
+        string $loggedInFailureCallback,
+        string $loggedOutFailureCallback
+    ) {
         $this->loggedInFailureCallback = $loggedInFailureCallback;
         $this->loggedOutFailureCallback = $loggedOutFailureCallback;
     }
@@ -41,13 +50,18 @@ final class Authorization
      * Evaluates access by comparing the route's roles with the user's roles
      *
      * The user-roles DAO receives null for a guest. Matching any configured
-     * route role grants access; a missing policy is not treated as public access.
+     * route role grants access; a missing policy is not treated as public
+     * access.
      *
-     * @param RolesDetector $rolesDetector Pre-parsed access roles indexed by route
+     * @param RolesDetector $rolesDetector Pre-parsed access roles indexed by
+     * route
      * @param string $routeToAuthorize Requested route identifier
-     * @param int|string|null $userID Authenticated local user ID, or null for a guest
-     * @param UserRoles $userAuthorizationRoles DAO returning roles for the current user or guest
-     * @return Result Access decision with a failure callback, or an empty callback when access is allowed
+     * @param int | string | null $userID Authenticated local user ID, or null
+     * for a guest
+     * @param UserRoles $userAuthorizationRoles DAO returning roles for the
+     * current user or guest
+     * @return Result Access decision with a failure callback, or an empty
+     * callback when access is allowed
      * @throws \Throwable If the user-roles DAO fails
      */
     public function authorize(
@@ -63,19 +77,22 @@ final class Authorization
         $isUserGuest = empty($userID);
 
         // get user roles
-        $userRoles = $userAuthorizationRoles->getRoles($isUserGuest ? null : $userID);
+        $userRoles = $userAuthorizationRoles->getRoles(
+            $isUserGuest ? null : $userID
+        );
 
         // get page roles
         $pageRoles = $rolesDetector->getRoles($routeToAuthorize);
         if (empty($pageRoles)) {
             $status = ResultStatus::NOT_FOUND;
-            $callbackURI = ($isUserGuest ? $this->loggedOutFailureCallback : $this->loggedInFailureCallback);
+            $callbackURI = ($isUserGuest ? $this
+                ->loggedOutFailureCallback : $this->loggedInFailureCallback);
         } else {
             // compare user roles to page roles
             $allowed = false;
             foreach ($pageRoles as $role) {
                 if (in_array($role, $userRoles)) {
-                    $allowed= true;
+                    $allowed = true;
                     break;
                 }
             }

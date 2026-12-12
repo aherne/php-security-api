@@ -18,7 +18,9 @@ final class LoggedInUserTest extends PacketTestCase
     {
         $packet = new LoggedInUser(7, "csrf-token");
 
-        return (new Strings($packet->getCsrfToken()))->assertEquals("csrf-token");
+        return (new Strings(
+            $packet->getCsrfToken()
+        ))->assertEquals("csrf-token");
     }
 
     public function setUserID()

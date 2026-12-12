@@ -2,24 +2,34 @@
 
 namespace Lucinda\WebSecurity\Configuration\Persistence;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\Configuration\FieldValidator;
 
 /**
- * Encapsulates parsing of the security > persistence > synchronizer_token XML tag
+ * Encapsulates parsing of the security > persistence > synchronizer_token XML
+ * tag
  */
 final class SynchronizerToken extends AbstractPersistence
 {
     public const DEFAULT_EXPIRATION_TIME = 3600;
     public const DEFAULT_REGENERATION_TIME = 60;
+    /**
+     * Secret used to authenticate or encrypt the security token
+     */
     private string $secret;
+    /**
+     * Age in seconds at which a synchronizer token is renewed
+     */
     private int $regeneration;
 
     /**
      * Sets up object state from the synchronizer_token XML tag
      *
      * @param \SimpleXMLElement $xml The synchronizer_token XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -37,7 +47,9 @@ final class SynchronizerToken extends AbstractPersistence
     private function setSecret(\SimpleXMLElement $xml): void
     {
         if (empty($xml["secret"])) {
-            throw new ConfigurationException("Attribute 'secret' must be set for tag 'synchronizer_token'");
+            throw new ConfigurationException(
+                "Attribute 'secret' must be set for tag 'synchronizer_token'"
+            );
         }
         $this->secret = (string) $xml["secret"];
     }
@@ -45,7 +57,7 @@ final class SynchronizerToken extends AbstractPersistence
     /**
      * Gets the token encryption secret
      *
-     * @return string
+     * @return string Secret used to authenticate or encrypt the security token
      */
     public function getSecret(): string
     {
@@ -66,12 +78,17 @@ final class SynchronizerToken extends AbstractPersistence
             $this->expiration = self::DEFAULT_EXPIRATION_TIME;
         } else {
             $validator = new FieldValidator();
-            $this->expiration = $validator->getValidInteger($xml, "expiration", 1);
+            $this->expiration = $validator->getValidInteger(
+                $xml,
+                "expiration",
+                1
+            );
         }
     }
 
     /**
-     * Detects token refresh age in seconds based on 'regeneration' tag attribute
+     * Detects token refresh age in seconds based on 'regeneration' tag
+     * attribute
      *
      * Uses DEFAULT_REGENERATION_TIME when the attribute is absent.
      *
@@ -84,14 +101,18 @@ final class SynchronizerToken extends AbstractPersistence
             $this->regeneration = self::DEFAULT_REGENERATION_TIME;
         } else {
             $validator = new FieldValidator();
-            $this->regeneration = $validator->getValidInteger($xml, "regeneration", 1);
+            $this->regeneration = $validator->getValidInteger(
+                $xml,
+                "regeneration",
+                1
+            );
         }
     }
 
     /**
      * Gets the token age in seconds after which regeneration is required
      *
-     * @return int
+     * @return int Age in seconds at which a synchronizer token is renewed
      */
     public function getRegenerationTime(): int
     {

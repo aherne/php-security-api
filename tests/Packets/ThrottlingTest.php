@@ -19,7 +19,9 @@ final class ThrottlingTest extends PacketTestCase
     {
         $packet = new Throttling(ResultStatus::LOGIN_THROTTLED);
 
-        return (new Arrays([$packet->getStatus()]))->assertIdentical([ResultStatus::LOGIN_THROTTLED]);
+        return (new Arrays(
+            [$packet->getStatus()]
+        ))->assertIdentical([ResultStatus::LOGIN_THROTTLED]);
     }
 
     public function getStatus()

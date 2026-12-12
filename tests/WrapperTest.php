@@ -8,7 +8,8 @@ use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Detectors\CsrfToken;
 use Lucinda\WebSecurity\Packets\LoggedInUser;
 use Lucinda\WebSecurity\Wrapper;
-use Test\Lucinda\WebSecurity\mocks\Authorization\PageAuthorizationDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authorization\PageAuthorizationDAO;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class WrapperTest
@@ -22,7 +23,10 @@ final class WrapperTest
 
         $configuration = Fixture::configuration();
         $request = Fixture::request("login", "POST");
-        $csrf = new CsrfToken($configuration->getCsrf(), $request->getIpAddress());
+        $csrf = new CsrfToken(
+            $configuration->getCsrf(),
+            $request->getIpAddress()
+        );
         $request->setParameters([
             "username" => "person@example.com",
             "password" => "correct-password",
@@ -43,26 +47,44 @@ final class WrapperTest
     {
         $xml = Fixture::xml();
         unset($xml->security->persistence->synchronizer_token);
-        $xml->security->persistence->addChild("session")->addAttribute("expiration", "1800");
-        $session = new \Test\Lucinda\WebSecurity\mocks\Session();
+        $xml->security->persistence->addChild(
+            "session"
+        )->addAttribute("expiration", "1800");
+        $session = new \Test\Lucinda\WebSecurity\Support\Mocks\Session();
         $request = Fixture::request("login", "POST");
-        $csrf = new CsrfToken(Fixture::configuration()->getCsrf(), $request->getIpAddress());
+        $csrf = new CsrfToken(
+            Fixture::configuration()->getCsrf(),
+            $request->getIpAddress()
+        );
         $request->setParameters([
             "username" => "person@example.com",
             "password" => "correct-password",
             "csrf" => $csrf->generate("guest")
         ]);
-        $outcome = (new Wrapper($xml, $request, session: $session))->getOutcome();
+        $outcome = (new Wrapper(
+            $xml,
+            $request,
+            session: $session
+        ))->getOutcome();
         $caught = 0;
-        try { new Wrapper($xml, Fixture::request()); }
-        catch (\Lucinda\WebSecurity\Configuration\Exception $e) { $caught++; }
+        try {
+            new Wrapper($xml, Fixture::request());
+        } catch (\Lucinda\WebSecurity\Exceptions\Configuration\Exception $e) {
+            $caught++;
+        }
         $session->active = false;
-        try { new Wrapper($xml, Fixture::request(), session: $session); }
-        catch (\Lucinda\WebSecurity\PersistenceDrivers\Exception $e) { $caught++; }
+        try {
+            new Wrapper($xml, Fixture::request(), session: $session);
+        } catch (
+            \Lucinda\WebSecurity\Exceptions\PersistenceDrivers\Exception $e
+        ) {
+            $caught++;
+        }
         return [
             (new Objects($outcome))->assertInstanceOf(LoggedInUser::class),
-            (new Arrays([$outcome->getUserID(), $session->rotations, $caught]))->assertIdentical([7, 1, 2])
+            (new Arrays(
+                [$outcome->getUserID(), $session->rotations, $caught]
+            ))->assertIdentical([7, 1, 2])
         ];
     }
-
 }

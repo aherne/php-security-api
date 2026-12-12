@@ -13,13 +13,17 @@ final class ResultTest
     {
         $result = new Result(ResultStatus::FORBIDDEN, "/forbidden");
 
-        return (new Arrays([$result->getStatus()]))->assertIdentical([ResultStatus::FORBIDDEN]);
+        return (new Arrays(
+            [$result->getStatus()]
+        ))->assertIdentical([ResultStatus::FORBIDDEN]);
     }
 
     public function getCallbackURI()
     {
         $result = new Result(ResultStatus::FORBIDDEN, "/forbidden");
 
-        return (new Strings($result->getCallbackURI()))->assertEquals("/forbidden");
+        return (new Strings(
+            $result->getCallbackURI()
+        ))->assertEquals("/forbidden");
     }
 }

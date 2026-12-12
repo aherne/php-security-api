@@ -24,19 +24,37 @@ final class ByXML extends Generic
     /**
      * Constructs the user-roles DAO and executes the route-role access check
      *
-     * @param Configuration $configuration Parsed roles DAO class and failure callbacks
+     * @param Configuration $configuration Parsed roles DAO class and failure
+     * callbacks
      * @param Request $request Request supplying the route to authorize
-     * @param int|string|null $userID Authenticated local user ID, or null for a guest
-     * @param RolesDetector $rolesDetector Pre-parsed access roles indexed by route
-     * @throws \Throwable If construction or evaluation of the user-roles DAO fails
+     * @param int | string | null $userID Authenticated local user ID, or null
+     * for a guest
+     * @param RolesDetector $rolesDetector Pre-parsed access roles indexed by
+     * route
+     * @throws \Throwable If construction or evaluation of the user-roles DAO
+     * fails
      */
-    public function __construct(Configuration $configuration, Request $request, int|string|null $userID, RolesDetector $rolesDetector)
-    {
+    public function __construct(
+        Configuration $configuration,
+        Request $request,
+        int|string|null $userID,
+        RolesDetector $rolesDetector
+    ) {
         $daoClass = $configuration->getRolesDAO();
         $rolesDAO = new $daoClass();
 
         // authorize and save result
-        $authorization = new Authorization($configuration->getCallbackLoggedIn(), $configuration->getCallbackLoggedOut());
-        $this->setResult($authorization->authorize($rolesDetector, $request->getUri(), $userID, $rolesDAO));
+        $authorization = new Authorization(
+            $configuration->getCallbackLoggedIn(),
+            $configuration->getCallbackLoggedOut()
+        );
+        $this->setResult(
+            $authorization->authorize(
+                $rolesDetector,
+                $request->getUri(),
+                $userID,
+                $rolesDAO
+            )
+        );
     }
 }

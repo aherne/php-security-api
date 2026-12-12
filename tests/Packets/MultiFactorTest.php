@@ -22,7 +22,9 @@ final class MultiFactorTest extends PacketTestCase
         $packet = new MultiFactor();
         $packet->setStatus(ResultStatus::REQUIRED);
 
-        return (new Arrays([$packet->getStatus()]))->assertIdentical([ResultStatus::REQUIRED]);
+        return (new Arrays(
+            [$packet->getStatus()]
+        ))->assertIdentical([ResultStatus::REQUIRED]);
     }
 
     public function getStatus()
@@ -35,7 +37,9 @@ final class MultiFactorTest extends PacketTestCase
         $packet = new MultiFactor();
         $packet->setSecret("BASE32SECRET");
 
-        return (new Strings($packet->getSecret()))->assertEquals("BASE32SECRET");
+        return (new Strings(
+            $packet->getSecret()
+        ))->assertEquals("BASE32SECRET");
     }
 
     public function getSecret()
@@ -48,7 +52,9 @@ final class MultiFactorTest extends PacketTestCase
         $packet = new MultiFactor();
         $packet->setProvisioningURI("otpauth://totp/example");
 
-        return (new Strings($packet->getProvisioningURI()))->assertEquals("otpauth://totp/example");
+        return (new Strings(
+            $packet->getProvisioningURI()
+        ))->assertEquals("otpauth://totp/example");
     }
 
     public function getProvisioningURI()
@@ -61,7 +67,9 @@ final class MultiFactorTest extends PacketTestCase
         $packet = new MultiFactor();
         $packet->setValidUntil(1234567890);
 
-        return (new Integers($packet->getValidUntil()))->assertEquals(1234567890);
+        return (new Integers(
+            $packet->getValidUntil()
+        ))->assertEquals(1234567890);
     }
 
     public function getValidUntil()

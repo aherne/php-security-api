@@ -2,13 +2,16 @@
 
 namespace Lucinda\WebSecurity\Security\Authentication;
 
-use Lucinda\WebSecurity\RandomGenerationException;
-use Lucinda\WebSecurity\Configuration\Authentication\Oauth2 as Configuration;
+use Lucinda\WebSecurity\Exceptions\RandomGenerationException;
+use
+    Lucinda\WebSecurity\Configuration\Authentication\Oauth2 as Configuration;
 use Lucinda\WebSecurity\Request;
-use Lucinda\WebSecurity\Security\Exception;
+use Lucinda\WebSecurity\Exceptions\Security\Exception;
 use Lucinda\WebSecurity\Packets\Security as SecurityPacket;
 use Lucinda\WebSecurity\Security\Authentication\ResultStatus;
-use Lucinda\WebSecurity\Configuration\Authentication\Oauth2 as Oauth2Configuration;
+use
+    Lucinda\WebSecurity\Configuration\Authentication\Oauth2 as
+    Oauth2Configuration;
 use Lucinda\WebSecurity\Configuration\Authentication\Oauth2\Provisioning;
 use Lucinda\WebSecurity\DAO\OAuth2\Login as LoginDAO;
 use Lucinda\WebSecurity\DAO\OAuth2\AutomaticProvisioning;
@@ -44,6 +47,9 @@ final class Oauth2 extends Generic
      * selected by the provisioning configuration
      */
     private LoginDAO $dao;
+    /**
+     * Browser-bound correlation value for the authorization attempt
+     */
     private OAuth2State $state;
 
     /**
@@ -67,8 +73,7 @@ final class Oauth2 extends Generic
         int|string|null $userID,
         array $oauth2Drivers,
         OAuth2State $oauth2State
-        )
-    {
+    ) {
         $this->request = $request;
         $this->userID = $userID;
         $this->state = $oauth2State;
@@ -83,12 +88,16 @@ final class Oauth2 extends Generic
             $driverName = $driver->getName();
             if (!isset($oauth2Drivers[$driverName])) {
                 throw new Exception(
-                    "External oauth2 driver not injected: ".$driverName
+                    "External oauth2 driver not injected: " . $driverName
                 );
             }
 
             if ($driver->getPageLogin() === $requestURL) {
-                $this->outcome = $this->login($configuration, $driverName, $oauth2Drivers[$driverName]);
+                $this->outcome = $this->login(
+                    $configuration,
+                    $driverName,
+                    $oauth2Drivers[$driverName]
+                );
             }
         }
     }
@@ -110,13 +119,16 @@ final class Oauth2 extends Generic
      * @throws \Throwable If provider, state-store, randomness, or DAO
      * processing fails
      */
-    private function login(Oauth2Configuration $configuration, string $vendor, OAuth2Service $service): SecurityPacket|null
-    {
+    private function login(
+        Oauth2Configuration $configuration,
+        string $vendor,
+        OAuth2Service $service
+    ): SecurityPacket|null {
         if (!empty($this->userID)) { // already logged in
             return new SecurityPacket(
                 ResultStatus::DEFERRED,
                 $this->getCallback($configuration->getTargetSuccess())
-                );
+            );
         }
 
         $parameters = $this->request->getParameters();
@@ -130,7 +142,9 @@ final class Oauth2 extends Generic
                 $state = bin2hex(random_bytes(32));
             } catch (\Random\RandomException | \ValueError $error) {
                 throw new RandomGenerationException(
-                    'Cannot generate security state', 0, $error
+                    'Cannot generate security state',
+                    0,
+                    $error
                 );
             }
             $this->state->save(
@@ -141,8 +155,8 @@ final class Oauth2 extends Generic
             return new SecurityPacket(
                 ResultStatus::DEFERRED,
                 $service->getAuthorizationCodeEndpoint($state)
-                );
-        } else {       
+            );
+        } else {
             $receivedState = $parameters["state"] ?? null;
 
             if (
@@ -150,22 +164,31 @@ final class Oauth2 extends Generic
                 || $receivedState === ""
                 || !$this->state->consume($receivedState, $vendor)
             ) {
-                return $this->loginFailed($configuration, FailureReason::OAUTH_INVALID_STATE);
+                return $this->loginFailed(
+                    $configuration,
+                    FailureReason::OAUTH_INVALID_STATE
+                );
             }
 
             if (array_key_exists("error", $parameters)) {
-                return $this->loginFailed($configuration, FailureReason::OAUTH_ERROR);
+                return $this->loginFailed(
+                    $configuration,
+                    FailureReason::OAUTH_ERROR
+                );
             }
 
             $code = $parameters["code"] ?? null;
 
             if (!is_string($code) || $code === "") {
-                return $this->loginFailed($configuration, FailureReason::OAUTH_PROVIDER_REJECTED);
+                return $this->loginFailed(
+                    $configuration,
+                    FailureReason::OAUTH_PROVIDER_REJECTED
+                );
             }
 
             $accessToken = $service->getAccessToken($code);
             $userInformation = $service->getUserInfo($accessToken);
-            
+
             $userID = $this->dao->resolve($userInformation, $vendor);
 
             if ($userID !== null) {
@@ -174,13 +197,24 @@ final class Oauth2 extends Generic
 
             return match ($configuration->getProvisioning()) {
                 Provisioning::EXISTING_ONLY =>
-                    $this->loginFailed($configuration, FailureReason::OAUTH_ACCOUNT_UNLISTED),
+                    $this->loginFailed(
+                        $configuration,
+                        FailureReason::OAUTH_ACCOUNT_UNLISTED
+                    ),
 
                 Provisioning::AUTOMATIC =>
-                    $this->createAccount($configuration, $userInformation, $vendor),
+                    $this->createAccount(
+                        $configuration,
+                        $userInformation,
+                        $vendor
+                    ),
 
                 Provisioning::APPROVAL_REQUIRED =>
-                    $this->requestApproval($configuration, $userInformation, $vendor),
+                    $this->requestApproval(
+                        $configuration,
+                        $userInformation,
+                        $vendor
+                    ),
             };
         }
     }
@@ -200,11 +234,17 @@ final class Oauth2 extends Generic
      * LOGIN_FAILED when creation is rejected
      * @throws \Throwable If the provisioning DAO fails
      */
-    private function createAccount(Oauth2Configuration $configuration, UserInformation $userInformation, string $vendor): SecurityPacket
-    {
+    private function createAccount(
+        Oauth2Configuration $configuration,
+        UserInformation $userInformation,
+        string $vendor
+    ): SecurityPacket {
         $userID = $this->dao->create($userInformation, $vendor);
         if ($userID === null) {
-            return $this->loginFailed($configuration, FailureReason::OAUTH_REGISTRATION_REJECTED);
+            return $this->loginFailed(
+                $configuration,
+                FailureReason::OAUTH_REGISTRATION_REJECTED
+            );
         } else {
             return $this->identityVerified($configuration, $userID);
         }
@@ -225,15 +265,21 @@ final class Oauth2 extends Generic
      * LOGIN_FAILED when the request is rejected
      * @throws \Throwable If the approval DAO fails
      */
-    private function requestApproval(Oauth2Configuration $configuration, UserInformation $userInformation, string $vendor): SecurityPacket
-    {
+    private function requestApproval(
+        Oauth2Configuration $configuration,
+        UserInformation $userInformation,
+        string $vendor
+    ): SecurityPacket {
         $status = $this->dao->requestApproval($userInformation, $vendor);
         return match ($status) {
             OAuth2ApprovalStatus::PENDING =>
                 $this->pendingApproval($configuration),
 
             OAuth2ApprovalStatus::REJECTED =>
-                $this->loginFailed($configuration, FailureReason::OAUTH_ACCOUNT_REJECTED),
+                $this->loginFailed(
+                    $configuration,
+                    FailureReason::OAUTH_ACCOUNT_REJECTED
+                ),
         };
     }
 
@@ -246,9 +292,14 @@ final class Oauth2 extends Generic
      * @return SecurityPacket IDENTITY_VERIFIED packet carrying the local user
      * ID and success callback
      */
-    private function identityVerified(Oauth2Configuration $configuration, int|string $userID): SecurityPacket
-    {        
-        $packet = new SecurityPacket(ResultStatus::IDENTITY_VERIFIED, $this->getCallback($configuration->getTargetSuccess()));
+    private function identityVerified(
+        Oauth2Configuration $configuration,
+        int|string $userID
+    ): SecurityPacket {
+        $packet = new SecurityPacket(
+            ResultStatus::IDENTITY_VERIFIED,
+            $this->getCallback($configuration->getTargetSuccess())
+        );
         $packet->setUserID($userID);
         return $packet;
     }
@@ -262,13 +313,15 @@ final class Oauth2 extends Generic
      * @return SecurityPacket LOGIN_FAILED packet carrying the failure reason
      * and callback
      */
-    private function loginFailed(Oauth2Configuration $configuration, FailureReason $failureReason): SecurityPacket
-    {        
+    private function loginFailed(
+        Oauth2Configuration $configuration,
+        FailureReason $failureReason
+    ): SecurityPacket {
         return new SecurityPacket(
             ResultStatus::LOGIN_FAILED,
             $this->getCallback($configuration->getTargetFailure()),
             $failureReason
-            );
+        );
     }
 
     /**
@@ -279,11 +332,12 @@ final class Oauth2 extends Generic
      * @return SecurityPacket LOGIN_PENDING packet without an authenticated user
      * ID
      */
-    private function pendingApproval(Oauth2Configuration $configuration): SecurityPacket
-    {        
+    private function pendingApproval(
+        Oauth2Configuration $configuration
+    ): SecurityPacket {
         return new SecurityPacket(
             ResultStatus::LOGIN_PENDING,
             $this->getCallback($configuration->getTargetPending())
-            );
+        );
     }
 }

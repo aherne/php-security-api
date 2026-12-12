@@ -10,7 +10,10 @@ final class SynchronizerTokenTest
 {
     public function encode()
     {
-        $encoded = (new SynchronizerToken("127.0.0.1", "shared-secret"))->encode(7);
+        $encoded = (new SynchronizerToken(
+            "127.0.0.1",
+            "shared-secret"
+        ))->encode(7);
 
         return (new Strings($encoded))->assertContains("v2.");
     }

@@ -6,8 +6,8 @@ namespace Lucinda\WebSecurity;
  * Consumer-owned session used by authentication persistence.
  *
  * The consumer configures and starts the session before invoking security.
- * Implementations must propagate storage failures rather than silently ignore them.
- * No particular framework or PHP session implementation is required.
+ * Implementations must propagate storage failures rather than silently ignore
+ * them. No particular framework or PHP session implementation is required.
  */
 interface Session
 {

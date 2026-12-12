@@ -30,8 +30,14 @@ final class FieldValidatorTest
     public function getValidEnum()
     {
         $xml = Fixture::node("valid-enum");
-        $actual = (new FieldValidator())->getValidEnum($xml, "policy", Provisioning::class);
+        $actual = (new FieldValidator())->getValidEnum(
+            $xml,
+            "policy",
+            Provisioning::class
+        );
 
-        return (new Arrays([$actual]))->assertIdentical([Provisioning::AUTOMATIC]);
+        return (new Arrays(
+            [$actual]
+        ))->assertIdentical([Provisioning::AUTOMATIC]);
     }
 }

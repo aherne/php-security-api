@@ -18,7 +18,9 @@ final class GuestUserTest extends PacketTestCase
     {
         $packet = new GuestUser("csrf-token");
 
-        return (new Strings($packet->getCsrfToken()))->assertEquals("csrf-token");
+        return (new Strings(
+            $packet->getCsrfToken()
+        ))->assertEquals("csrf-token");
     }
 
     public function setUserID()

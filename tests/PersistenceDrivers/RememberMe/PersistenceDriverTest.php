@@ -18,14 +18,21 @@ final class PersistenceDriverTest
         $options = new CookieSecurityOptions();
         $options->setExpirationTime(3600);
 
-        return new PersistenceDriver("secret", self::COOKIE_NAME, $options, "127.0.0.1");
+        return new PersistenceDriver(
+            "secret",
+            self::COOKIE_NAME,
+            $options,
+            "127.0.0.1"
+        );
     }
 
     public function save()
     {
         unset($_COOKIE[self::COOKIE_NAME]);
         $driver = $this->driver();
-        $driver->save(new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED));
+        $driver->save(
+            new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED)
+        );
 
         return (new Arrays($_COOKIE))->assertContainsKey(self::COOKIE_NAME);
     }
@@ -33,17 +40,23 @@ final class PersistenceDriverTest
     public function load()
     {
         $driver = $this->driver();
-        $driver->save(new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED));
+        $driver->save(
+            new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED)
+        );
         $actual = $driver->load();
 
-        return (new Arrays([$actual->getUserID(), $actual->getAuthenticatedStage()]))
+        return (new Arrays(
+            [$actual->getUserID(), $actual->getAuthenticatedStage()]
+        ))
             ->assertIdentical([7, AuthenticationStage::AUTHENTICATED]);
     }
 
     public function clear()
     {
         $driver = $this->driver();
-        $driver->save(new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED));
+        $driver->save(
+            new LoggedInUserInfo(7, AuthenticationStage::AUTHENTICATED)
+        );
         $driver->clear();
         $cookieExists = array_key_exists(self::COOKIE_NAME, $_COOKIE);
 

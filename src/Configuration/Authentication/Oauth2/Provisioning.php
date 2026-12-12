@@ -3,7 +3,8 @@
 namespace Lucinda\WebSecurity\Configuration\Authentication\Oauth2;
 
 /**
- * Defines account creation policies selected by the oauth2 'provisioning' attribute
+ * Defines account creation policies selected by the oauth2 'provisioning'
+ * attribute
  */
 enum Provisioning: string
 {

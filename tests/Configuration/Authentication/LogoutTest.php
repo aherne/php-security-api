@@ -4,7 +4,7 @@ namespace Test\Lucinda\WebSecurity\Configuration\Authentication;
 
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Authentication\Logout;
-use Test\Lucinda\WebSecurity\mocks\Authentication\LogoutDAO;
+use Test\Lucinda\WebSecurity\Support\Mocks\Authentication\LogoutDAO;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class LogoutTest

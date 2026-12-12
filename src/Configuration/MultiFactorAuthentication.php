@@ -2,25 +2,63 @@
 
 namespace Lucinda\WebSecurity\Configuration;
 
+use Lucinda\WebSecurity\Exceptions\Configuration\Exception;
 use Lucinda\WebSecurity\Configuration\MultiFactorAuthentication\Totp;
-use Lucinda\WebSecurity\DAO\MultiFactorAuthentication as MultiFactorAuthenticationDAO;
-use Lucinda\WebSecurity\DAO\Throttler\MultiFactorAuthentication as MFALoginThrottler;
+use
+    Lucinda\WebSecurity\DAO\MultiFactorAuthentication as
+    MultiFactorAuthenticationDAO;
+use
+    Lucinda\WebSecurity\DAO\Throttler\MultiFactorAuthentication as
+    MFALoginThrottler;
 
 /**
  * Encapsulates parsing of the security > multi_factor_authentication XML tag
  */
 final class MultiFactorAuthentication
 {
+    /**
+     * Persistence contract used to read or update this security state
+     */
     private string $dao;
+    /**
+     * Failure-window policy rejecting repeated authentication attempts
+     */
     private string $throttler;
+    /**
+     * Configured validity duration in seconds
+     */
     private int $expiration;
+    /**
+     * Lifetime in seconds of the pending authentication stage
+     */
     private int $pendingExpiration;
+    /**
+     * Route presenting a pending multi-factor challenge
+     */
     private string $challengeRoute;
+    /**
+     * Route presenting multi-factor enrollment
+     */
     private string $setupRoute;
+    /**
+     * Route selected after successful multi-factor verification
+     */
     private string $successRoute;
+    /**
+     * Route selected after rejected multi-factor verification
+     */
     private string $failureRoute;
+    /**
+     * Route selected while multi-factor attempts are throttled
+     */
     private string $throttledRoute;
+    /**
+     * Route selected when the multi-factor challenge has expired
+     */
     private string $expiredRoute;
+    /**
+     * Configured MFA method used by this challenge
+     */
     private Totp $method;
 
     /**
@@ -32,7 +70,10 @@ final class MultiFactorAuthentication
     public function __construct(\SimpleXMLElement $xml)
     {
         if (!isset($xml->multi_factor_authentication)) {
-            throw new Exception("Tag 'multi_factor_authentication', child of 'security' is required!");
+            throw new Exception(
+                "Tag 'multi_factor_authentication', child of " .
+                    "'security' is required!"
+            );
         }
         $subXML = $xml->multi_factor_authentication;
 
@@ -53,16 +94,22 @@ final class MultiFactorAuthentication
      * Detects DAO\MultiFactorAuthentication class based on 'dao' tag attribute
      *
      * @param \SimpleXMLElement $xml The multi_factor_authentication XML tag
-     * @throws Exception If missing or the class does not implement MultiFactorAuthenticationDAO
+     * @throws Exception If missing or the class does not implement
+     * MultiFactorAuthenticationDAO
      */
     private function setDAO(\SimpleXMLElement $xml): void
     {
         $daoClass = (string) $xml["dao"];
         if (empty($daoClass)) {
-            throw new Exception("Attribute 'dao' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'dao' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         if (!is_subclass_of($daoClass, MultiFactorAuthenticationDAO::class)) {
-            throw new Exception("DAO must be instance of ".MultiFactorAuthenticationDAO::class);
+            throw new Exception(
+                "DAO must be instance of " . MultiFactorAuthenticationDAO::class
+            );
         }
         $this->dao = $daoClass;
     }
@@ -70,7 +117,8 @@ final class MultiFactorAuthentication
     /**
      * Gets detected DAO\MultiFactorAuthentication class name
      *
-     * @return class-string<MultiFactorAuthenticationDAO>
+     * @return class-string<MultiFactorAuthenticationDAO> Persistence contract
+     * used to read or update this security state
      */
     public function getDAO(): string
     {
@@ -78,19 +126,26 @@ final class MultiFactorAuthentication
     }
 
     /**
-     * Detects DAO\Throttler\MultiFactorAuthentication class based on 'throttler' tag attribute
+     * Detects DAO\Throttler\MultiFactorAuthentication class based on
+     * 'throttler' tag attribute
      *
      * @param \SimpleXMLElement $xml The multi_factor_authentication XML tag
-     * @throws Exception If missing or the class does not implement MFALoginThrottler
+     * @throws Exception If missing or the class does not implement
+     * MFALoginThrottler
      */
     private function setThrottler(\SimpleXMLElement $xml): void
     {
         $daoClass = (string) $xml["throttler"];
         if (empty($daoClass)) {
-            throw new Exception("Attribute 'throttler' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'throttler' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         if (!is_subclass_of($daoClass, MFALoginThrottler::class)) {
-            throw new Exception("Throttler DAO must be instance of ".MFALoginThrottler::class);
+            throw new Exception(
+                "Throttler DAO must be instance of " . MFALoginThrottler::class
+            );
         }
         $this->throttler = $daoClass;
     }
@@ -98,7 +153,8 @@ final class MultiFactorAuthentication
     /**
      * Gets detected DAO\Throttler\MultiFactorAuthentication class name
      *
-     * @return class-string<MFALoginThrottler>
+     * @return class-string<MFALoginThrottler> Failure-window policy rejecting
+     * repeated authentication attempts
      */
     public function getThrottler(): string
     {
@@ -106,7 +162,8 @@ final class MultiFactorAuthentication
     }
 
     /**
-     * Detects successful MFA lifetime in seconds based on 'expiration' tag attribute
+     * Detects successful MFA lifetime in seconds based on 'expiration' tag
+     * attribute
      *
      * @param \SimpleXMLElement $xml The multi_factor_authentication XML tag
      * @throws Exception If missing or not a positive integer
@@ -114,17 +171,24 @@ final class MultiFactorAuthentication
     private function setExpiration(\SimpleXMLElement $xml): void
     {
         if (!isset($xml["expiration"])) {
-            throw new Exception("Attribute 'expiration' is mandatory for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'expiration' is mandatory for tag " .
+                    "'multi_factor_authentication'"
+            );
         } else {
             $validator = new FieldValidator();
-            $this->expiration = $validator->getValidInteger($xml, "expiration", 1);
+            $this->expiration = $validator->getValidInteger(
+                $xml,
+                "expiration",
+                1
+            );
         }
     }
 
     /**
      * Gets the lifetime in seconds for which successful MFA remains fresh
      *
-     * @return int
+     * @return int Configured validity duration in seconds
      */
     public function getExpiration(): int
     {
@@ -132,7 +196,8 @@ final class MultiFactorAuthentication
     }
 
     /**
-     * Detects pending MFA lifetime in seconds based on 'pending_expiration' tag attribute
+     * Detects pending MFA lifetime in seconds based on 'pending_expiration' tag
+     * attribute
      *
      * @param \SimpleXMLElement $xml The multi_factor_authentication XML tag
      * @throws Exception If missing or not a positive integer
@@ -140,17 +205,24 @@ final class MultiFactorAuthentication
     private function setPendingExpiration(\SimpleXMLElement $xml): void
     {
         if (!isset($xml["pending_expiration"])) {
-            throw new Exception("Attribute 'pending_expiration' is mandatory for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'pending_expiration' is mandatory for " .
+                    "tag 'multi_factor_authentication'"
+            );
         } else {
             $validator = new FieldValidator();
-            $this->pendingExpiration = $validator->getValidInteger($xml, "pending_expiration", 1);
+            $this->pendingExpiration = $validator->getValidInteger(
+                $xml,
+                "pending_expiration",
+                1
+            );
         }
     }
 
     /**
      * Gets the time in seconds allowed to complete pending MFA
      *
-     * @return int
+     * @return int Lifetime in seconds of the pending authentication stage
      */
     public function getPendingExpiration(): int
     {
@@ -166,7 +238,10 @@ final class MultiFactorAuthentication
     private function setChallengeRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["challenge_route"])) {
-            throw new Exception("Attribute 'challenge_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'challenge_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->challengeRoute = (string) $xml["challenge_route"];
     }
@@ -174,7 +249,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA challenge route
      *
-     * @return string
+     * @return string Route presenting a pending multi-factor challenge
      */
     public function getChallengeRoute(): string
     {
@@ -190,7 +265,10 @@ final class MultiFactorAuthentication
     private function setSetupRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["setup_route"])) {
-            throw new Exception("Attribute 'setup_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'setup_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->setupRoute = (string) $xml["setup_route"];
     }
@@ -198,7 +276,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA enrollment route
      *
-     * @return string
+     * @return string Route presenting multi-factor enrollment
      */
     public function getSetupRoute(): string
     {
@@ -214,7 +292,10 @@ final class MultiFactorAuthentication
     private function setSuccessRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["success_route"])) {
-            throw new Exception("Attribute 'success_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'success_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->successRoute = (string) $xml["success_route"];
     }
@@ -222,7 +303,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA success route
      *
-     * @return string
+     * @return string Route selected after successful multi-factor verification
      */
     public function getSuccessRoute(): string
     {
@@ -238,7 +319,10 @@ final class MultiFactorAuthentication
     private function setFailureRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["failure_route"])) {
-            throw new Exception("Attribute 'failure_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'failure_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->failureRoute = (string) $xml["failure_route"];
     }
@@ -246,7 +330,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA failure route
      *
-     * @return string
+     * @return string Route selected after rejected multi-factor verification
      */
     public function getFailureRoute(): string
     {
@@ -262,7 +346,10 @@ final class MultiFactorAuthentication
     private function setThrottledRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["throttled_route"])) {
-            throw new Exception("Attribute 'throttled_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'throttled_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->throttledRoute = (string) $xml["throttled_route"];
     }
@@ -276,7 +363,10 @@ final class MultiFactorAuthentication
     private function setExpiredRoute(\SimpleXMLElement $xml): void
     {
         if (empty($xml["expired_route"])) {
-            throw new Exception("Attribute 'expired_route' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Attribute 'expired_route' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->expiredRoute = (string) $xml["expired_route"];
     }
@@ -284,7 +374,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA expired route
      *
-     * @return string
+     * @return string Route selected when the multi-factor challenge has expired
      */
     public function getExpiredRoute(): string
     {
@@ -294,7 +384,7 @@ final class MultiFactorAuthentication
     /**
      * Gets MFA throttling route
      *
-     * @return string
+     * @return string Route selected while multi-factor attempts are throttled
      */
     public function getThrottledRoute(): string
     {
@@ -305,12 +395,16 @@ final class MultiFactorAuthentication
      * Detects TOTP configuration from the required 'totp' child tag
      *
      * @param \SimpleXMLElement $xml The multi_factor_authentication XML tag
-     * @throws Exception If the child tag is missing or its configuration is invalid
+     * @throws Exception If the child tag is missing or its configuration is
+     * invalid
      */
     private function setMethod(\SimpleXMLElement $xml): void
     {
         if (!isset($xml->totp)) {
-            throw new Exception("Child tag 'totp' must be set for tag 'multi_factor_authentication'");
+            throw new Exception(
+                "Child tag 'totp' must be set for tag " .
+                    "'multi_factor_authentication'"
+            );
         }
         $this->method = new Totp($xml->totp);
     }
@@ -318,7 +412,7 @@ final class MultiFactorAuthentication
     /**
      * Gets detected TOTP configuration
      *
-     * @return Totp
+     * @return Totp Configured MFA method used by this challenge
      */
     public function getMethod(): Totp
     {

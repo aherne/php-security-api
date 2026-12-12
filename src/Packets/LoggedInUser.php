@@ -13,6 +13,9 @@ namespace Lucinda\WebSecurity\Packets;
  */
 final class LoggedInUser extends Packet
 {
+    /**
+     * Browser/request token used for CSRF validation
+     */
     private string $csrfToken;
 
     /**

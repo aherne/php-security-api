@@ -120,6 +120,6 @@ Expected credential, permission, MFA, and throttling decisions are packets. Miss
 
 Both construction and public outcome building can fail. Handle exceptions at the application boundary; do not reinterpret unexpected failures as successful guest access.
 
-Token failures distinguish an inability to [encode or decode](../src/Token/EncodingException.php) from [invalid decoded data](../src/Token/ValidationException.php). Expiration and renewal remain separate signals because persistence handles them differently.
+Token failures distinguish an inability to [encode or decode](../src/Exceptions/Token/EncodingException.php) from [invalid decoded data](../src/Exceptions/Token/ValidationException.php). Expiration and renewal remain separate signals because persistence handles them differently.
 
-See also [configuration exceptions](../src/Configuration/Exception.php), [persistence exceptions](../src/PersistenceDrivers/Exception.php), and [security exceptions](../src/Security/Exception.php).
+See also [configuration exceptions](../src/Exceptions/Configuration/Exception.php), [persistence exceptions](../src/Exceptions/PersistenceDrivers/Exception.php), and [security exceptions](../src/Exceptions/Security/Exception.php).

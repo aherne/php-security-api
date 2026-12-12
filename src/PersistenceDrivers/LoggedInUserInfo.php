@@ -2,7 +2,7 @@
 
 namespace Lucinda\WebSecurity\PersistenceDrivers;
 
-use Lucinda\WebSecurity\Security\Exception;
+use Lucinda\WebSecurity\Exceptions\Security\Exception;
 
 /**
  * Carries authentication state stored by persistence drivers
@@ -16,18 +16,33 @@ use Lucinda\WebSecurity\Security\Exception;
  */
 final class LoggedInUserInfo
 {
+    /**
+     * Local account identifier used by this security stage
+     */
     private int|string $userID;
+    /**
+     * Authentication stage retained by persistence
+     */
     private AuthenticationStage $stage;
+    /**
+     * Absolute Unix timestamp at which the pending authentication stage expires
+     */
     private ?int $stageValidUntil = null;
+    /**
+     * Whether persistent authentication was requested for this login
+     */
     private bool $rememberRequested = false;
 
     /**
      * Creates the authentication state to persist
      *
-     * @param int|string $userID Non-empty local user ID; zero and empty strings are not supported
+     * @param int | string $userID Non-empty local user ID; zero and empty
+     * strings are not supported
      * @param AuthenticationStage $stage Current authentication stage
-     * @param bool $rememberRequested Whether remember-me persistence was requested
-     * @param int|null $stageValidUntil Stage deadline as a Unix timestamp in seconds, or null when not recorded
+     * @param bool $rememberRequested Whether remember-me persistence was
+     * requested
+     * @param int | null $stageValidUntil Stage deadline as a Unix timestamp in
+     * seconds, or null when not recorded
      * @throws Exception If the user ID is empty
      */
     public function __construct(
@@ -58,7 +73,8 @@ final class LoggedInUserInfo
     /**
      * Gets the current authentication stage
      *
-     * @return AuthenticationStage Whether MFA is pending or authentication is complete
+     * @return AuthenticationStage Whether MFA is pending or authentication is
+     * complete
      */
     public function getAuthenticatedStage(): AuthenticationStage
     {
@@ -68,12 +84,13 @@ final class LoggedInUserInfo
     /**
      * Gets the deadline associated with the authentication stage
      *
-     * For PENDING_MFA, the deadline bounds the time allowed to complete MFA;
-     * a missing deadline is treated as expired. For AUTHENTICATED, it marks
-     * the end of verified MFA freshness. A missing or expired deadline causes
-     * MFA policy to be evaluated again when MFA is configured.
+     * For PENDING_MFA, the deadline bounds the time allowed to complete MFA; a
+     * missing deadline is treated as expired. For AUTHENTICATED, it marks the
+     * end of verified MFA freshness. A missing or expired deadline causes MFA
+     * policy to be evaluated again when MFA is configured.
      *
-     * @return int|null Stage deadline as a Unix timestamp in seconds, or null when not recorded
+     * @return int | null Stage deadline as a Unix timestamp in seconds, or null
+     * when not recorded
      */
     public function getStageValidUntil(): ?int
     {

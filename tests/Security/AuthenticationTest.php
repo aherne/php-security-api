@@ -14,8 +14,16 @@ final class AuthenticationTest
     {
         $configuration = Fixture::configuration();
         $request = Fixture::request("login");
-        $csrf = new CsrfToken($configuration->getCsrf(), $request->getIpAddress());
-        $outcome = (new Authentication($configuration->getAuthentication(), $request, null, $csrf))->getOutcome();
+        $csrf = new CsrfToken(
+            $configuration->getCsrf(),
+            $request->getIpAddress()
+        );
+        $outcome = (new Authentication(
+            $configuration->getAuthentication(),
+            $request,
+            null,
+            $csrf
+        ))->getOutcome();
 
         return (new Objects($outcome))->assertInstanceOf(GuestUser::class);
     }

@@ -29,27 +29,33 @@ use Lucinda\WebSecurity\Security\FailureReason;
 final class Form extends Generic
 {
     /**
-     * Guest context identifier used when generating and validating form-login CSRF tokens
+     * Guest context identifier used when generating and validating form-login
+     * CSRF tokens
      */
-    const GUEST_USER = "guest";
+    public const GUEST_USER = "guest";
+    /**
+     * Persistence contract used to read or update this security state
+     */
     private LoginDAO $dao;
 
     /**
      * Constructs the form-login handler and evaluates a matching login request
      *
-     * @param Configuration $configuration Parsed form-login routes, parameters, and DAO classes
+     * @param Configuration $configuration Parsed form-login routes, parameters,
+     * and DAO classes
      * @param Request $request Current request to evaluate
-     * @param CsrfToken $csrfTokenDetector Generator and validator for guest login CSRF tokens
+     * @param CsrfToken $csrfTokenDetector Generator and validator for guest
+     * login CSRF tokens
      * @param int|string|null $userID Current local user ID, or null for a guest
-     * @throws \Throwable If DAO initialization, throttling, or token processing fails
+     * @throws \Throwable If DAO initialization, throttling, or token processing
+     * fails
      */
     public function __construct(
         Configuration $configuration,
         Request $request,
         CsrfToken $csrfTokenDetector,
         int|string|null $userID
-        )
-    {
+    ) {
         $this->request = $request;
         $this->userID = $userID;
 
@@ -63,7 +69,7 @@ final class Form extends Generic
                 $configuration,
                 $csrfTokenDetector,
                 new $throttlerClass()
-                );
+            );
         }
     }
 
@@ -76,18 +82,24 @@ final class Form extends Generic
      * For non-POST requests, generates a guest login CSRF token.
      *
      * @param Configuration $configuration Parsed form-login settings
-     * @param CsrfToken $csrfTokenDetector Generator and validator for guest login CSRF tokens
-     * @param FormLoginThrottler $throttler DAO controlling username-and-IP login throttling
-     * @return SecurityPacket|ThrottlingPacket|GuestUser Login decision, throttling outcome, or guest form state
+     * @param CsrfToken $csrfTokenDetector Generator and validator for guest
+     * login CSRF tokens
+     * @param FormLoginThrottler $throttler DAO controlling username-and-IP
+     * login throttling
+     * @return SecurityPacket | ThrottlingPacket | GuestUser Login decision,
+     * throttling outcome, or guest form state
      * @throws \Throwable If a DAO, throttler, or token operation fails
      */
-    private function login(Configuration $configuration, CsrfToken $csrfTokenDetector, FormLoginThrottler $throttler): SecurityPacket|ThrottlingPacket|GuestUser
-    {
+    private function login(
+        Configuration $configuration,
+        CsrfToken $csrfTokenDetector,
+        FormLoginThrottler $throttler
+    ): SecurityPacket|ThrottlingPacket|GuestUser {
         if (!empty($this->userID)) { // already logged in
             return new SecurityPacket(
                 ResultStatus::DEFERRED,
                 $this->getCallback($configuration->getTargetSuccess())
-                );
+            );
         }
 
         if ($this->request->getMethod() === "POST") { // login is attempted
@@ -97,18 +109,20 @@ final class Form extends Generic
             $csrfParameter = $configuration->getParameterCsrf();
             $usernameParameter = $configuration->getParameterUsername();
             $passwordParameter = $configuration->getParameterPassword();
-            if (!$this->validateParameters([
+            if (
+                !$this->validateParameters([
                 $configuration->getParameterCsrf(),
                 $configuration->getParameterUsername(),
                 $configuration->getParameterPassword()
-            ])) {
+                ])
+            ) {
                 return new SecurityPacket(
                     ResultStatus::LOGIN_FAILED,
                     $this->getCallback($configuration->getTargetFailure()),
                     FailureReason::FORM_PARAMETERS_INVALID
-                    );
+                );
             }
-            
+
             $username = $parameters[$usernameParameter];
             $password = $parameters[$passwordParameter];
             $ipAddress = $this->request->getIpAddress();
@@ -119,7 +133,12 @@ final class Form extends Generic
             }
 
             // check if csrf token is invalid or missing
-            if (!$csrfTokenDetector->isValid($parameters[$csrfParameter], self::GUEST_USER)) {
+            if (
+                !$csrfTokenDetector->isValid(
+                    $parameters[$csrfParameter],
+                    self::GUEST_USER
+                )
+            ) {
                 return new SecurityPacket(
                     ResultStatus::LOGIN_FAILED,
                     $this->getCallback($configuration->getTargetFailure()),
@@ -130,32 +149,42 @@ final class Form extends Generic
             // attempt login
             $outcome = $this->dao->login($username, $password);
             if (!empty($outcome)) {
-                $packet = new SecurityPacket(ResultStatus::IDENTITY_VERIFIED, $this->getCallback($configuration->getTargetSuccess()));
+                $packet = new SecurityPacket(
+                    ResultStatus::IDENTITY_VERIFIED,
+                    $this->getCallback($configuration->getTargetSuccess())
+                );
                 $packet->setUserID($outcome);
                 return $packet;
             } else { // penalize for failing login
                 $throttler->penalize($username, $ipAddress);
                 if ($throttler->isThrottled($username, $ipAddress)) {
-                    return $this->throttle($configuration->getTargetThrottled());
+                    return $this->throttle(
+                        $configuration->getTargetThrottled()
+                    );
                 }
                 return new SecurityPacket(
                     ResultStatus::LOGIN_FAILED,
                     $this->getCallback($configuration->getTargetFailure()),
                     FailureReason::FORM_CREDENTIALS_REJECTED
-                    );
+                );
             }
         }
 
         return new GuestUser(
-            $csrfTokenDetector->generate(self::GUEST_USER) // we are in login page and have a csrf token generated
+            $csrfTokenDetector->generate(self::GUEST_USER)
+            // we are in login page
+            // and have a csrf
+            // token generated
         );
     }
 
     /**
      * Composes the form-login throttling outcome with its redirect destination
      *
-     * @param string $callback Configured throttling route relative to the application context
-     * @return ThrottlingPacket LOGIN_THROTTLED packet with a context-prefixed callback
+     * @param string $callback Configured throttling route relative to the
+     * application context
+     * @return ThrottlingPacket LOGIN_THROTTLED packet with a context-prefixed
+     * callback
      */
     private function throttle(string $callback): ThrottlingPacket
     {
@@ -170,7 +199,8 @@ final class Form extends Generic
      * Uses PHP empty(), so the string "0" is also rejected.
      *
      * @param string[] $keys Names of the required request parameters
-     * @return bool True when every named parameter is a string accepted by the emptiness check
+     * @return bool True when every named parameter is a string accepted by the
+     * emptiness check
      */
     private function validateParameters(array $keys): bool
     {

@@ -6,7 +6,7 @@ use Lucinda\UnitTest\Validator\Arrays;
 use Lucinda\WebSecurity\Detectors\UserInfo;
 use Lucinda\WebSecurity\PersistenceDrivers\AuthenticationStage;
 use Lucinda\WebSecurity\PersistenceDrivers\LoggedInUserInfo;
-use Test\Lucinda\WebSecurity\mocks\PersistenceDriver;
+use Test\Lucinda\WebSecurity\Support\Mocks\PersistenceDriver;
 
 final class UserInfoTest
 {

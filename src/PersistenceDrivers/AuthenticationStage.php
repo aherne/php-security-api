@@ -16,7 +16,8 @@ enum AuthenticationStage: string
      */
     case PENDING_MFA = "pending_mfa";
     /**
-     * All authentication requirements for the current workflow have been satisfied
+     * All authentication requirements for the current workflow have been
+     * satisfied
      */
     case AUTHENTICATED = "authenticated";
 }

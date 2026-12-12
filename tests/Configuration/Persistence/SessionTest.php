@@ -17,16 +17,29 @@ final class SessionTest
 
     public function getParameterName()
     {
-        return (new Strings($this->configuration()->getParameterName()))->assertEquals("authentication");
+        return (new Strings(
+            $this->configuration()->getParameterName()
+        ))->assertEquals("authentication");
     }
 
     public function rejectsSessionManagementOptions()
     {
         $caught = 0;
-        foreach (["is_http_only", "is_https_only", "same_site", "handler"] as $attribute) {
+        foreach (
+            [
+                "is_http_only",
+                "is_https_only",
+                "same_site",
+                "handler"
+            ] as $attribute
+        ) {
             try {
-                new Session(new \SimpleXMLElement('<session '.$attribute.'="1"/>'));
-            } catch (\Lucinda\WebSecurity\Configuration\Exception $e) {
+                new Session(
+                    new \SimpleXMLElement('<session ' . $attribute . '="1"/>')
+                );
+            } catch (
+                \Lucinda\WebSecurity\Exceptions\Configuration\Exception $e
+            ) {
                 $caught++;
             }
         }
@@ -35,6 +48,8 @@ final class SessionTest
 
     public function getExpirationTime()
     {
-        return (new Integers($this->configuration()->getExpirationTime()))->assertEquals(1800);
+        return (new Integers(
+            $this->configuration()->getExpirationTime()
+        ))->assertEquals(1800);
     }
 }

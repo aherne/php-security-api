@@ -2,11 +2,14 @@
 
 namespace Lucinda\WebSecurity\Configuration\MultiFactorAuthentication;
 
-use Lucinda\WebSecurity\Configuration\Exception as ConfigurationException;
+use
+    Lucinda\WebSecurity\Exceptions\Configuration\Exception as
+    ConfigurationException;
 use Lucinda\WebSecurity\Configuration\FieldValidator;
 
 /**
- * Encapsulates parsing of the security > multi_factor_authentication > totp XML tag
+ * Encapsulates parsing of the security > multi_factor_authentication > totp XML
+ * tag
  */
 final class Totp
 {
@@ -15,17 +18,33 @@ final class Totp
     public const DEFAULT_DIGITS = 6;
     public const DEFAULT_WINDOW = 1;
 
+    /**
+     * Issuer name displayed by an authenticator application
+     */
     private string $issuer;
+    /**
+     * Request parameter carrying the submitted TOTP code
+     */
     private string $codeParameter;
+    /**
+     * Duration of a TOTP time step in seconds
+     */
     private int $period;
+    /**
+     * Decimal digits expected in a TOTP code
+     */
     private int $digits;
+    /**
+     * Neighboring TOTP time steps accepted during verification
+     */
     private int $window;
 
     /**
      * Sets up object state from the totp XML tag
      *
      * @param \SimpleXMLElement $xml The totp XML tag
-     * @throws ConfigurationException If a required setting is missing or invalid
+     * @throws ConfigurationException If a required setting is missing or
+     * invalid
      */
     public function __construct(\SimpleXMLElement $xml)
     {
@@ -45,7 +64,9 @@ final class Totp
     private function setIssuer(\SimpleXMLElement $xml): void
     {
         if (empty($xml["issuer"])) {
-            throw new ConfigurationException("Attribute 'issuer' must be set for tag 'totp'");
+            throw new ConfigurationException(
+                "Attribute 'issuer' must be set for tag 'totp'"
+            );
         }
         $this->issuer = (string) $xml["issuer"];
     }
@@ -53,7 +74,7 @@ final class Totp
     /**
      * Gets the issuer label used in the authenticator provisioning URI
      *
-     * @return string
+     * @return string Issuer name displayed by an authenticator application
      */
     public function getIssuer(): string
     {
@@ -61,7 +82,8 @@ final class Totp
     }
 
     /**
-     * Detects the POST parameter holding the TOTP code based on 'code_param' tag attribute
+     * Detects the POST parameter holding the TOTP code based on 'code_param'
+     * tag attribute
      *
      * Uses DEFAULT_CODE_PARAMETER when the attribute is missing or empty.
      *
@@ -69,13 +91,15 @@ final class Totp
      */
     private function setCodeParameter(\SimpleXMLElement $xml): void
     {
-        $this->codeParameter = !empty($xml["code_param"])?(string) $xml["code_param"]:self::DEFAULT_CODE_PARAMETER;
+        $this->codeParameter = !empty(
+            $xml["code_param"]
+        ) ? (string) $xml["code_param"] : self::DEFAULT_CODE_PARAMETER;
     }
 
     /**
      * Gets the POST parameter name holding the TOTP code
      *
-     * @return string
+     * @return string Request parameter carrying the submitted TOTP code
      */
     public function getCodeParameter(): string
     {
@@ -83,7 +107,8 @@ final class Totp
     }
 
     /**
-     * Detects TOTP time-step duration in seconds based on 'period' tag attribute
+     * Detects TOTP time-step duration in seconds based on 'period' tag
+     * attribute
      *
      * Uses DEFAULT_PERIOD when the attribute is absent.
      *
@@ -103,7 +128,7 @@ final class Totp
     /**
      * Gets TOTP time-step duration in seconds
      *
-     * @return int
+     * @return int Duration of a TOTP time step in seconds
      */
     public function getPeriod(): int
     {
@@ -116,7 +141,8 @@ final class Totp
      * Uses DEFAULT_DIGITS when the attribute is absent.
      *
      * @param \SimpleXMLElement $xml The totp XML tag
-     * @throws ConfigurationException If provided but not an integer equal to 6, 7 or 8
+     * @throws ConfigurationException If provided but not an integer equal to 6,
+     * 7 or 8
      */
     private function setDigits(\SimpleXMLElement $xml): void
     {
@@ -126,7 +152,9 @@ final class Totp
             $validator = new FieldValidator();
             $digits = $validator->getValidInteger($xml, "digits", 5);
             if (!in_array($digits, [6, 7, 8])) {
-                throw new ConfigurationException("Attribute 'digits' must be one of: 6, 7, 8");
+                throw new ConfigurationException(
+                    "Attribute 'digits' must be one of: 6, 7, 8"
+                );
             }
             $this->digits = $digits;
         }
@@ -135,7 +163,7 @@ final class Totp
     /**
      * Gets the number of digits in a TOTP code
      *
-     * @return int
+     * @return int Decimal digits expected in a TOTP code
      */
     public function getDigits(): int
     {
@@ -162,9 +190,10 @@ final class Totp
     }
 
     /**
-     * Gets the number of accepted TOTP time steps on either side of the current step
+     * Gets the number of accepted TOTP time steps on either side of the current
+     * step
      *
-     * @return int
+     * @return int Neighboring TOTP time steps accepted during verification
      */
     public function getWindow(): int
     {

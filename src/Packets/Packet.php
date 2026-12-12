@@ -16,9 +16,21 @@ use Lucinda\WebSecurity\Security\FailureReason;
  */
 abstract class Packet
 {
+    /**
+     * Callback destination attached to the outcome packet
+     */
     private ?string $callback = null;
+    /**
+     * Local account identifier used by this security stage
+     */
     private int|string|null $userID = null;
+    /**
+     * Access token authorizing the provider request
+     */
     private ?string $accessToken = null;
+    /**
+     * Reason the security stage rejected the request
+     */
     private ?FailureReason $failureReason = null;
 
     /**
@@ -50,7 +62,8 @@ abstract class Packet
      *
      * Stores the destination without performing a redirect.
      *
-     * @param string|null $callback Redirect path or URL, or null to remove the destination
+     * @param string | null $callback Redirect path or URL, or null to remove
+     * the destination
      */
     public function setCallback(?string $callback): void
     {
@@ -72,7 +85,8 @@ abstract class Packet
     /**
      * Sets the detailed reason associated with a failed operation
      *
-     * @param FailureReason|null $failureReason Failure detail, or null to remove it
+     * @param FailureReason | null $failureReason Failure detail, or null to
+     * remove it
      */
     public function setFailureReason(?FailureReason $failureReason): void
     {
@@ -94,10 +108,11 @@ abstract class Packet
     /**
      * Attaches the library authentication bearer token to this outcome
      *
-     * This is the persistence token, not an OAuth2 provider access token.
-     * Treat the value as a credential and exclude it from logs.
+     * This is the persistence token, not an OAuth2 provider access token. Treat
+     * the value as a credential and exclude it from logs.
      *
-     * @param string $accessToken Authentication bearer token to return to the client
+     * @param string $accessToken Authentication bearer token to return to the
+     * client
      */
     public function setAccessToken(string $accessToken): void
     {
@@ -109,7 +124,8 @@ abstract class Packet
      *
      * Treat the value as a credential and exclude it from logs.
      *
-     * @return string|null Authentication bearer token, or null when none is attached
+     * @return string | null Authentication bearer token, or null when none is
+     * attached
      */
     public function getAccessToken(): ?string
     {

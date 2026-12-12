@@ -18,13 +18,17 @@ interface ApprovalProvisioning extends Login
     /**
      * Idempotently creates or finds an approval request for an OAuth2 identity
      *
-     * Called only when resolve() returns null and approval provisioning is configured.
-     * Repeated calls for the same provider identity must not create duplicate requests.
-     * Once an approved local account is available, resolve() should return it on a later login.
+     * Called only when resolve() returns null and approval provisioning is
+     * configured. Repeated calls for the same provider identity must not create
+     * duplicate requests. Once an approved local account is available,
+     * resolve() should return it on a later login.
      *
-     * @param UserInformation $userInformation User information returned by the OAuth2 provider
-     * @param string $vendorName Provider name configured in the oauth2 > driver 'name' attribute
-     * @return OAuth2ApprovalStatus PENDING while approval is outstanding; REJECTED when access is denied
+     * @param UserInformation $userInformation User information returned by the
+     * OAuth2 provider
+     * @param string $vendorName Provider name configured in the oauth2 > driver
+     * 'name' attribute
+     * @return OAuth2ApprovalStatus PENDING while approval is outstanding;
+     * REJECTED when access is denied
      */
     public function requestApproval(
         UserInformation $userInformation,

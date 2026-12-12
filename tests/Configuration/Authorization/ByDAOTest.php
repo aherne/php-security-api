@@ -4,8 +4,10 @@ namespace Test\Lucinda\WebSecurity\Configuration\Authorization;
 
 use Lucinda\UnitTest\Validator\Strings;
 use Lucinda\WebSecurity\Configuration\Authorization\ByDAO;
-use Test\Lucinda\WebSecurity\mocks\Authorization\PageAuthorizationDAO;
-use Test\Lucinda\WebSecurity\mocks\Authorization\UserAuthorizationDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authorization\PageAuthorizationDAO;
+use
+    Test\Lucinda\WebSecurity\Support\Mocks\Authorization\UserAuthorizationDAO;
 use Test\Lucinda\WebSecurity\Support\Fixture;
 
 final class ByDAOTest
@@ -19,14 +21,18 @@ final class ByDAOTest
     {
         $actual = $this->configuration()->getPageDAO();
 
-        return (new Strings($actual))->assertEquals(PageAuthorizationDAO::class);
+        return (new Strings(
+            $actual
+        ))->assertEquals(PageAuthorizationDAO::class);
     }
 
     public function getUserDAO()
     {
         $actual = $this->configuration()->getUserDAO();
 
-        return (new Strings($actual))->assertEquals(UserAuthorizationDAO::class);
+        return (new Strings(
+            $actual
+        ))->assertEquals(UserAuthorizationDAO::class);
     }
 
     public function getCallbackLoggedIn()
